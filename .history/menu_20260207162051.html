@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Menu - MOJI FOOD</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- MAIN STYLE -->
+    <link rel="stylesheet" href="static/css/style.css">
+
+    <!-- FONT AWESOME (REQUIRED FOR SIDEBAR ICONS) -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- SEARCH BAR STYLE -->
+    <style>
+        .search-section {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .search-input {
+            width: 100%;
+            max-width: 420px;
+            padding: 12px 18px;
+            border-radius: 30px;
+            border: 1px solid #ddd;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: #ff7a18;
+            box-shadow: 0 0 0 2px rgba(255, 122, 24, 0.2);
+        }
+
+        /* ===== SIDEBAR (MATCH INDEX PAGE) ===== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -320px;
+            width: 320px;
+            height: 100%;
+            background: #fff;
+            z-index: 999;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.15);
+            transition: left 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 998;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .menu-toggle {
+            font-size: 22px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-right: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ===== SIDEBAR OVERLAY ===== -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ===== SIDEBAR ===== -->
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">
+            <img src="https://img.icons8.com/emoji/96/000000/cook-emoji.png">
+        </div>
+        <h2 class="sidebar-title">MOJI FOOD</h2>
+        <p class="sidebar-subtitle">Delivery For Customer</p>
+    </div>
+
+    <div class="sidebar-menu">
+        <a href="/account.html" class="sidebar-menu-item">
+            <i class="fa-regular fa-user"></i>
+            <span>Account</span>
+        </a>
+
+        <a href="/book_time.html" class="sidebar-menu-item">
+            <i class="fa-regular fa-calendar"></i>
+            <span>Calendar</span>
+        </a>
+
+        <a href="/contact.html" class="sidebar-menu-item">
+            <i class="fa-solid fa-phone"></i>
+            <span>Contact</span>
+        </a>
+
+        <a href="/location.html" class="sidebar-menu-item">
+            <i class="fa-solid fa-location-dot"></i>
+            <span>Location</span>
+        </a>
+    </div>
+
+    <div class="logout-section">
+        <button class="logout-btn" onclick="logout()">Logout ↗️</button>
+    </div>
+
+    <div class="app-version">
+        <p><strong>App Version:</strong> V 1.0.0</p>
+        <p>Developed by Team 5</p>
+    </div>
+</div>
+
+<!-- ================= NAVBAR ================= -->
+<nav>
+    <div class="logo-section">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+
+        <div class="logo">
+            <h1>MOJI FOOD</h1>
+            <p>Delivery For Customer</p>
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="/index.html">Home</a></li>
+            <li><a href="/menu.html" class="active">Menu</a></li>
+            <li><a href="/search.html">Search</a></li>
+            <li><a href="/account.html">Account</a></li>
+        </ul>
+    </div>
+
+    <div class="nav-icons">
+        <a href="/favorite.html" class="icon-btn">❤️</a>
+        <a href="/user_info.html" class="icon-btn">📅</a>
+        <a href="/cart.html" class="icon-btn">🛒 <span class="cart-count">0</span></a>
+    </div>
+</nav>
+
+<!-- ================= HEADER ================= -->
+<section class="menu-header">
+    <div class="container">
+        <h1>Our Menu</h1>
+        <p>Discover our delicious selection of food and drinks</p>
+    </div>
+</section>
+
+<!-- ================= CONTENT (UNCHANGED) ================= -->
+<main class="container">
+    <!-- your existing category, search, products code -->
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+    <div class="footer-content">
+        <div class="footer-section">
+            <h4>MOJI FOOD</h4>
+            <p>Delivering fresh and healthy food to your doorstep.</p>
+            <p>📞 000 123 456 789</p>
+            <p>📧 info@mojifood.com</p>
+        </div>
+
+        <div class="footer-section">
+            <h4>Quick Links</h4>
+            <ul>
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/menu.html">Menu</a></li>
+                <li><a href="/search.html">Search</a></li>
+                <li><a href="/account.html">Account</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p>&copy; 2026 MOJI FOOD. All rights reserved.</p>
+    </div>
+</footer>
+
+<!-- ================= SIDEBAR SCRIPT ================= -->
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+menuToggle.addEventListener("click", () => {
+    sidebar.classList.add("active");
+    sidebarOverlay.classList.add("active");
+});
+
+sidebarOverlay.addEventListener("click", () => {
+    sidebar.classList.remove("active");
+    sidebarOverlay.classList.remove("active");
+});
+
+function logout() {
+    localStorage.clear();
+    sessionStorage.clear();
+    window.location.href = "/login.html";
+}
+</script>
+
+</body>
+</html>

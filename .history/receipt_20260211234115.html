@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receipt - MOJI FOOD</title>
+
+<style>
+body{
+    font-family: "Segoe UI", sans-serif;
+    background:#f4f6f9;
+    display:flex;
+    justify-content:center;
+    padding:20px;
+}
+.container{
+    width:100%;
+    max-width:420px;
+    background:white;
+    border-radius:16px;
+    padding:20px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.08);
+}
+.item{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:10px;
+}
+.summary{
+    border-top:1px solid #eee;
+    margin-top:10px;
+    padding-top:10px;
+}
+.total{
+    font-weight:bold;
+    font-size:18px;
+}
+button{
+    width:100%;
+    padding:12px;
+    margin-top:20px;
+    border:none;
+    background:#e97a42;
+    color:white;
+    border-radius:10px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>MOJI FOOD</h2>
+  <p id="bookingId"></p>
+  <p id="address"></p>
+
+  <div id="items"></div>
+
+  <div class="summary" id="summary"></div>
+
+  <button onclick="finish()">Back Home</button>
+</div>
+
+<script>
+const booking = JSON.parse(sessionStorage.getItem("finalBooking"));
+
+if (!booking) {
+    alert("No booking found");
+    window.location.href = "cart.html";
+}
+
+document.getElementById("bookingId").textContent =
+  "Booking ID: " + booking.booking_id;
+
+document.getElementById("address").textContent =
+  "Delivery: " + booking.location.detail_address;
+
+let subtotal = 0;
+const itemsContainer = document.getElementById("items");
+
+booking.cart.forEach(item => {
+    const qty = Number(item.quantity) || 1;
+    const price = Number(item.price) || 0;
+    subtotal += qty * price;
+
+    itemsContainer.innerHTML += `
+      <div class="item">
+        <span>${item.name} x${qty}</span>
+        <span>$${(price*qty).toFixed(2)}</span>
+      </div>
+    `;
+});
+
+const deliveryFee = 1.50;
+const total = subtotal + deliveryFee;
+
+document.getElementById("summary").innerHTML = `
+  <div class="item">
+    <span>Subtotal</span>
+    <span>$${subtotal.toFixed(2)}</span>
+  </div>
+  <div class="item">
+    <span>Delivery</span>
+    <span>$${deliveryFee.toFixed(2)}</span>
+  </div>
+  <div class="item total">
+    <span>Total</span>
+    <span>$${total.toFixed(2)}</span>
+  </div>
+`;
+
+function finish() {
+    sessionStorage.removeItem("finalBooking");
+    localStorage.removeItem("cart");
+    window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Detail</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="detail-page">
+
+<!-- ================= HEADER ================= -->
+<header class="detail-header">
+    <button class="back-btn" onclick="history.back()">
+        ← Back
+    </button>
+
+    <div class="header-actions">
+        <button class="icon-btn" onclick="shareProduct()">🔗</button>
+        <button class="icon-btn" onclick="toggleFavorite()">❤️</button>
+    </div>
+</header>
+
+<!-- ================= PRODUCT ================= -->
+<div class="product-container">
+
+    <div class="product-image-section">
+        <img id="detailImage" alt="Product Image">
+    </div>
+
+    <div class="product-details-section">
+        <h1 id="detailName">Product Name</h1>
+
+        <div class="price-container">
+            <span id="detailPrice">$3.00</span> / each
+        </div>
+
+        <div class="description-section">
+            <p id="detailDesc">Yummy product</p>
+        </div>
+
+        <!-- ===== Quantity ===== -->
+        <div class="purchase-section">
+            <div class="quantity-control">
+                <button onclick="changeQty(-1)">−</button>
+                <input id="qty" type="number" value="1" readonly>
+                <button onclick="changeQty(1)">+</button>
+            </div>
+
+            <button class="btn-add-cart" onclick="addToCart()">Add to Cart</button>
+            <button class="btn-order-now" onclick="orderNow()">Order Now</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= TOAST ================= -->
+<div class="toast" id="toast">
+    <span id="toastMessage"></span>
+</div>
+
+<!-- ================= SCRIPTS ================= -->
+
+<script>
+/* ===== HELPERS ===== */
+
+function getProductId() {
+    return Number(new URLSearchParams(window.location.search).get("id"));
+}
+
+function showToast(message) {
+    const toast = document.getElementById("toast");
+    const msg = document.getElementById("toastMessage");
+    msg.textContent = message;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2000);
+}
+
+/* ===== QUANTITY ===== */
+
+function changeQty(amount) {
+    const qtyInput = document.getElementById("qty");
+    let qty = Number(qtyInput.value) + amount;
+    if (qty < 1) qty = 1;
+    qtyInput.value = qty;
+}
+
+/* ===== CART ===== */
+
+function addToCart() {
+    const productId = getProductId();
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const qty = Number(document.getElementById("qty").value);
+
+    const product = {
+        id: productId,
+        name: document.getElementById("detailName").textContent,
+        price: Number(document.getElementById("detailPrice").textContent.replace("$", "")),
+        image: document.getElementById("detailImage").src,
+        qty
+    };
+
+    const existing = cart.find(p => p.id === productId);
+    if (existing) {
+        existing.qty += qty;
+    } else {
+        cart.push(product);
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+    showToast("Added to cart 🛒");
+}
+
+/* ===== ORDER NOW ===== */
+
+function orderNow() {
+    addToCart();
+    window.location.href = "/cart.html";
+}
+
+/* ===== FAVORITES ===== */
+
+function getFavorites() {
+    return JSON.parse(localStorage.getItem("favorites")) || [];
+}
+
+function toggleFavorite() {
+    const id = getProductId();
+    let favs = getFavorites();
+    const index = favs.findIndex(p => p.id === id);
+
+    if (index > -1) {
+        favs.splice(index, 1);
+        showToast("Removed from favorites 💔");
+    } else {
+        favs.push({ id });
+        showToast("Added to favorites ❤️");
+    }
+
+    localStorage.setItem("favorites", JSON.stringify(favs));
+}
+
+/* ===== SHARE ===== */
+
+function shareProduct() {
+    navigator.clipboard.writeText(window.location.href);
+    showToast("Link copied 🔗");
+}
+</script>
+
+</body>
+</html>

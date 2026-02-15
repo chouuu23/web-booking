@@ -1,0 +1,190 @@
+<script>
+/* ================= CONFIG ================= */
+const API_BASE = "https://lychou19.pythonanywhere.com/api";
+
+/* ================= STATE ================= */
+let bookingData = null;
+let uploadedFile = null;
+let totalAmount = 0;
+
+/* ================= AUTH ================= */
+function getToken() {
+    return (
+        localStorage.getItem("access") ||
+        localStorage.getItem("access_token")
+    );
+}
+
+/* ================= LOAD BOOKING ================= */
+window.addEventListener("DOMContentLoaded", () => {
+
+    const raw = sessionStorage.getItem("finalBooking");
+
+    if (!raw) {
+        alert("Booking data not found");
+        window.location.href = "cart.html";
+        return;
+    }
+
+    bookingData = JSON.parse(raw);
+
+    if (!bookingData.booking_id) {
+        alert("Booking ID missing");
+        window.location.href = "cart.html";
+        return;
+    }
+
+    if (!bookingData.cart || bookingData.cart.length === 0) {
+        alert("Cart is empty");
+        window.location.href = "cart.html";
+        return;
+    }
+
+    /* ===== Calculate Total ===== */
+    let subtotal = 0;
+
+    bookingData.cart.forEach(item => {
+        const qty = Number(item.quantity) || 1;
+        const price = Number(item.price) || 0;
+        subtotal += price * qty;
+    });
+
+    const deliveryFee = 1.50;
+    totalAmount = subtotal + deliveryFee;
+
+    document.getElementById("totalAmount").textContent =
+        "$" + totalAmount.toFixed(2);
+});
+
+/* ================= FILE UPLOAD ================= */
+document.getElementById("receiptInput").addEventListener("change", e => {
+
+    uploadedFile = e.target.files[0];
+    if (!uploadedFile) return;
+
+    const preview = document.getElementById("receiptPreview");
+    const uploadText = document.getElementById("uploadText");
+    const uploadBox = document.querySelector(".upload-box");
+    const uploadIcon = document.querySelector(".upload-icon");
+
+    preview.src = URL.createObjectURL(uploadedFile);
+    preview.hidden = false;
+
+    uploadText.textContent = "Receipt Uploaded ✓";
+    uploadIcon.textContent = "✓";
+    uploadBox.classList.add("has-file");
+
+    document.getElementById("fileName").textContent =
+        "📄 " + uploadedFile.name;
+
+    document.getElementById("payBtn").disabled = false;
+});
+
+/* ================= COMPLETE PAYMENT ================= */
+async function completePayment() {
+
+    const token = getToken();
+
+    if (!token) {
+        alert("Session expired. Please login again.");
+        window.location.href = "login.html";
+        return;
+    }
+
+    if (!uploadedFile) {
+        alert("Please upload receipt");
+        return;
+    }
+
+    const btn = document.getElementById("payBtn");
+    btn.classList.add("btn-loading");
+    btn.disabled = true;
+
+    try {
+
+        /* 1️⃣ CREATE PAYMENT */
+        const createRes = await fetch(`${API_BASE}/payments/`, {
+            method: "POST",
+            headers: {
+                "Authorization": "Bearer " + token,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                booking: bookingData.booking_id,
+                method: "ABA",
+                amount: totalAmount
+            })
+        });
+
+        if (!createRes.ok) {
+            const err = await createRes.text();
+            console.error("Create payment error:", err);
+            throw new Error("Create payment failed");
+        }
+
+        const payment = await createRes.json();
+
+        /* 2️⃣ UPLOAD RECEIPT */
+        const formData = new FormData();
+        formData.append("receipt", uploadedFile);
+
+        const uploadRes = await fetch(
+            `${API_BASE}/payments/${payment.id}/upload-receipt/`,
+            {
+                method: "POST",
+                headers: {
+                    "Authorization": "Bearer " + token
+                },
+                body: formData
+            }
+        );
+
+        if (!uploadRes.ok) {
+            const err = await uploadRes.text();
+            console.error("Upload error:", err);
+            throw new Error("Receipt upload failed");
+        }
+
+        /* 3️⃣ CONFIRM PAYMENT */
+        const payRes = await fetch(
+            `${API_BASE}/payments/${payment.id}/pay/`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Authorization": "Bearer " + token,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    transaction_id: "QR-" + Date.now()
+                })
+            }
+        );
+
+        if (!payRes.ok) {
+            throw new Error("Payment confirmation failed");
+        }
+
+        /* ✅ SUCCESS */
+        document.getElementById("successAmount").textContent =
+            "$" + totalAmount.toFixed(2);
+
+        document.getElementById("successReceipt").src =
+            document.getElementById("receiptPreview").src;
+
+        document.getElementById("successModal").style.display = "flex";
+
+    } catch (err) {
+        console.error(err);
+        alert("Payment failed. Please try again.");
+        btn.classList.remove("btn-loading");
+        btn.disabled = false;
+    }
+}
+
+/* ================= FINISH ================= */
+function finish() {
+    sessionStorage.removeItem("finalBooking");
+    localStorage.removeItem("cart");
+    window.location.href = "index.html";
+}
+</script>

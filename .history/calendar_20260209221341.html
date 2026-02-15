@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Select Date & Time - MOJI FOOD</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f4f6f9;
+  display: flex;
+  justify-content: center;
+}
+
+.page {
+  width: 100%;
+  max-width: 420px;
+  min-height: 100vh;
+  background: #f4f6f9;
+  padding: 20px;
+}
+
+.header {
+  background: white;
+  padding: 16px;
+  text-align: center;
+  border-radius: 14px;
+  margin-bottom: 20px;
+}
+
+.header h1 {
+  margin: 0;
+  color: #ff6b35;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.card {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+
+label {
+  font-weight: 700;
+  display: block;
+  margin-bottom: 8px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  font-size: 16px;
+  border-radius: 12px;
+  border: 1.5px solid #ddd;
+}
+
+input:focus {
+  outline: none;
+  border-color: #ff6b35;
+}
+
+.btn {
+  width: 100%;
+  padding: 16px;
+  border-radius: 30px;
+  border: none;
+  background: linear-gradient(135deg, #ff6b35, #ff8c5a);
+  color: white;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  background: #ddd;
+  cursor: not-allowed;
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+  <div class="header">
+    <h1>Choose Date & Time</h1>
+  </div>
+
+  <div class="card">
+    <label for="date">📅 Select Date</label>
+    <input type="date" id="date">
+  </div>
+
+  <div class="card">
+    <label for="time">⏰ Select Time</label>
+    <input type="time" id="time">
+  </div>
+
+  <button class="btn" id="continueBtn" disabled onclick="saveDateTime()">
+    Continue
+  </button>
+
+</div>
+
+<script>
+const dateInput = document.getElementById("date");
+const timeInput = document.getElementById("time");
+const continueBtn = document.getElementById("continueBtn");
+
+// Set minimum date = today
+const today = new Date().toISOString().split("T")[0];
+dateInput.min = today;
+
+// Enable button only when both selected
+function checkValid() {
+  continueBtn.disabled = !(dateInput.value && timeInput.value);
+}
+
+dateInput.addEventListener("change", checkValid);
+timeInput.addEventListener("change", checkValid);
+
+function saveDateTime() {
+  localStorage.setItem("booking_date", dateInput.value);
+  localStorage.setItem("booking_time", timeInput.value);
+
+  // Go to receipt page
+  window.location.href = "receipt.html";
+}
+</script>
+
+</body>
+</html>

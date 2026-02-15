@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABA Payment - MOJI FOOD</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366F1;
+            --primary-dark: #4F46E5;
+            --primary-light: #818CF8;
+            --secondary: #10B981;
+            --accent: #F59E0B;
+            --pink: #EC4899;
+            --purple: #8B5CF6;
+            
+            --bg-main: #FAFBFC;
+            --bg-card: #FFFFFF;
+            --bg-soft: #F3F4F6;
+            --bg-purple-soft: #F5F3FF;
+            --bg-blue-soft: #EEF2FF;
+            
+            --text-primary: #111827;
+            --text-secondary: #6B7280;
+            --text-light: #9CA3AF;
+            
+            --border: #E5E7EB;
+            --border-light: #F3F4F6;
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            
+            --shadow-primary: 0 10px 30px -5px rgba(99, 102, 241, 0.3);
+            --shadow-success: 0 10px 30px -5px rgba(16, 185, 129, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Background Decoration */
+        .bg-decoration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .gradient-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.3;
+            animation: float 25s ease-in-out infinite;
+        }
+
+        .blob-1 {
+            width: 600px;
+            height: 600px;
+            background: linear-gradient(135deg, #818CF8, #C084FC);
+            top: -300px;
+            right: -200px;
+            animation-delay: 0s;
+        }
+
+        .blob-2 {
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(135deg, #60A5FA, #34D399);
+            bottom: -200px;
+            left: -150px;
+            animation-delay: -10s;
+        }
+
+        .blob-3 {
+            width: 400px;
+            height: 400px;
+            background: linear-gradient(135deg, #F472B6, #FB923C);
+            top: 40%;
+            left: 50%;
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0%, 100% { 
+                transform: translate(0, 0) scale(1) rotate(0deg);
+            }
+            33% { 
+                transform: translate(30px, -30px) scale(1.1) rotate(120deg);
+            }
+            66% { 
+                transform: translate(-20px, 20px) scale(0.9) rotate(240deg);
+            }
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        nav {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .back-button:hover {
+            background: var(--bg-soft);
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateX(-4px);
+        }
+
+        .page-title {
+            font-family: 'Sora', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .logo h1 {
+            font-family: 'Sora', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 48px 40px 80px;
+        }
+
+        /* Main Card */
+        .payment-card {
+            background: var(--bg-card);
+            border-radius: 32px;
+            padding: 56px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-2xl);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+            border: 1px solid #FCD34D;
+            border-radius: 24px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #92400E;
+            margin-bottom: 40px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #F59E0B;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% { 
+                opacity: 0.6;
+                transform: scale(1.2);
+            }
+        }
+
+        /* Amount Section */
+        .amount-section {
+            text-align: center;
+            padding: 48px;
+            background: linear-gradient(135deg, var(--bg-purple-soft), var(--bg-blue-soft));
+            border-radius: 24px;
+            border: 2px solid var(--border-light);
+            margin-bottom: 48px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .amount-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.1), transparent);
+            border-radius: 50%;
+        }
+
+        .amount-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 16px;
+        }
+
+        .amount-value {
+            font-family: 'Sora', sans-serif;
+            font-size: 72px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            position: relative;
+        }
+
+        /* QR Section */
+        .qr-section {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .qr-container {
+            background: white;
+            border-radius: 28px;
+            padding: 32px;
+            display: inline-block;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid var(--border);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .qr-container::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            background: linear-gradient(135deg, var(--primary), var(--purple), var(--pink));
+            border-radius: 28px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: -1;
+        }
+
+        .qr-container:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--shadow-2xl), var(--shadow-primary);
+        }
+
+        .qr-container:hover::before {
+            opacity: 0.6;
+        }
+
+        .qr-code {
+            width: 320px;
+            height: 320px;
+            display: block;
+        }
+
+        .qr-info {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .qr-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .qr-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Divider */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+            margin: 48px 0;
+        }
+
+        /* Upload Section */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .section-icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, var(--primary), var(--purple));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: 20px;
+            padding: 56px 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--bg-soft);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.1), transparent);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.5s ease, height 0.5s ease;
+        }
+
+        .upload-zone:hover::before {
+            width: 500px;
+            height: 500px;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary);
+            background: var(--bg-blue-soft);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .upload-icon {
+            font-size: 56px;
+            margin-bottom: 20px;
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .upload-zone:hover .upload-icon {
+            transform: scale(1.1) translateY(-4px);
+        }
+
+        .upload-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        /* File Preview */
+        .file-preview {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--bg-blue-soft);
+            border-radius: 16px;
+            border: 1px solid var(--primary-light);
+            align-items: center;
+            gap: 16px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .file-preview.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(-10px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+
+        .file-icon {
+            font-size: 32px;
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            font-size: 15px;
+        }
+
+        .file-size {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .remove-file {
+            background: white;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-file:hover {
+            background: #FEE2E2;
+            color: #DC2626;
+            border-color: #FCA5A5;
+            transform: rotate(90deg);
+        }
+
+        /* Submit Button */
+        .submit-button {
+            width: 100%;
+            background: linear-gradient(135deg, var(--secondary), #059669);
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 40px;
+            box-shadow: var(--shadow-success);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .submit-button:hover::before {
+            left: 100%;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px -5px rgba(16, 185, 129, 0.5);
+        }
+
+        .submit-button:disabled {
+            background: var(--bg-soft);
+            color: var(--text-light);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .submit-button:disabled:hover {
+            transform: none;
+        }
+
+        /* Instructions */
+        .instructions-card {
+            margin-top: 32px;
+            background: linear-gradient(135deg, #ECFDF5, #D1FAE5);
+            border-radius: 24px;
+            padding: 32px;
+            border: 1px solid #A7F3D0;
+        }
+
+        .instructions-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #065F46;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .instructions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .instruction-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 12px;
+        }
+
+        .step-number {
+            width: 24px;
+            height: 24px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .step-text {
+            font-size: 13px;
+            color: #047857;
+            line-height: 1.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 32px 20px 60px;
+            }
+
+            nav {
+                padding: 16px 20px;
+            }
+
+            .payment-card {
+                padding: 32px 24px;
+            }
+
+            .amount-section {
+                padding: 32px 24px;
+            }
+
+            .amount-value {
+                font-size: 56px;
+            }
+
+            .qr-code {
+                width: 260px;
+                height: 260px;
+            }
+
+            .page-title {
+                font-size: 16px;
+            }
+
+            .logo h1 {
+                font-size: 18px;
+            }
+
+            .upload-zone {
+                padding: 40px 24px;
+            }
+
+            .instructions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Decoration -->
+    <div class="bg-decoration">
+        <div class="gradient-blob blob-1"></div>
+        <div class="gradient-blob blob-2"></div>
+        <div class="gradient-blob blob-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <nav>
+            <div class="nav-left">
+                <a href="#" class="back-button" onclick="history.back()">
+                    <span>←</span>
+                    <span>Back</span>
+                </a>
+                <div class="page-title">ABA Payment</div>
+            </div>
+            <div class="logo">
+                <h1>MOJI FOOD</h1>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <div class="payment-card">
+            <!-- Status Badge -->
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span>Awaiting Payment</span>
+            </div>
+
+            <!-- Amount Section -->
+            <div class="amount-section">
+                <div class="amount-label">Total Amount</div>
+                <div class="amount-value">$10.50</div>
+            </div>
+
+            <!-- QR Code Section -->
+            <div class="qr-section">
+                <div class="qr-container">
+                    <svg class="qr-code" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="280" height="280" fill="white"/>
+                        
+                        <!-- Corner markers -->
+                        <rect x="0" y="0" width="80" height="80" fill="black"/>
+                        <rect x="10" y="10" width="60" height="60" fill="white"/>
+                        <rect x="20" y="20" width="40" height="40" fill="black"/>
+                        
+                        <rect x="200" y="0" width="80" height="80" fill="black"/>
+                        <rect x="210" y="10" width="60" height="60" fill="white"/>
+                        <rect x="220" y="20" width="40" height="40" fill="black"/>
+                        
+                        <rect x="0" y="200" width="80" height="80" fill="black"/>
+                        <rect x="10" y="210" width="60" height="60" fill="white"/>
+                        <rect x="20" y="220" width="40" height="40" fill="black"/>
+                        
+                        <!-- QR pattern blocks -->
+                        <rect x="100" y="20" width="20" height="20" fill="black"/>
+                        <rect x="140" y="20" width="20" height="20" fill="black"/>
+                        <rect x="120" y="40" width="20" height="20" fill="black"/>
+                        <rect x="160" y="40" width="20" height="20" fill="black"/>
+                        <rect x="100" y="60" width="20" height="20" fill="black"/>
+                        <rect x="180" y="60" width="20" height="20" fill="black"/>
+                        
+                        <rect x="20" y="100" width="20" height="20" fill="black"/>
+                        <rect x="60" y="100" width="20" height="20" fill="black"/>
+                        <rect x="40" y="120" width="20" height="20" fill="black"/>
+                        <rect x="20" y="140" width="20" height="20" fill="black"/>
+                        <rect x="60" y="140" width="20" height="20" fill="black"/>
+                        <rect x="40" y="160" width="20" height="20" fill="black"/>
+                        
+                        <rect x="220" y="100" width="20" height="20" fill="black"/>
+                        <rect x="260" y="100" width="20" height="20" fill="black"/>
+                        <rect x="240" y="120" width="20" height="20" fill="black"/>
+                        <rect x="220" y="140" width="20" height="20" fill="black"/>
+                        <rect x="260" y="140" width="20" height="20" fill="black"/>
+                        <rect x="240" y="160" width="20" height="20" fill="black"/>
+                        
+                        <rect x="100" y="200" width="20" height="20" fill="black"/>
+                        <rect x="140" y="200" width="20" height="20" fill="black"/>
+                        <rect x="180" y="200" width="20" height="20" fill="black"/>
+                        <rect x="120" y="220" width="20" height="20" fill="black"/>
+                        <rect x="160" y="220" width="20" height="20" fill="black"/>
+                        <rect x="100" y="240" width="20" height="20" fill="black"/>
+                        <rect x="140" y="240" width="20" height="20" fill="black"/>
+                        <rect x="180" y="240" width="20" height="20" fill="black"/>
+                        <rect x="220" y="240" width="20" height="20" fill="black"/>
+                        <rect x="260" y="240" width="20" height="20" fill="black"/>
+                        
+                        <!-- Center pattern -->
+                        <rect x="120" y="120" width="40" height="40" fill="black"/>
+                        <rect x="130" y="130" width="20" height="20" fill="white"/>
+                    </svg>
+                </div>
+                
+                <div class="qr-info">
+                    <div class="qr-title">Scan with ABA Mobile</div>
+                    <div class="qr-subtitle">Open your ABA Mobile app and scan this QR code to complete your payment</div>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="divider"></div>
+
+            <!-- Upload Section -->
+            <div class="upload-section">
+                <div class="section-header">
+                    <div class="section-icon">📸</div>
+                    <div class="section-title">Upload Payment Receipt</div>
+                </div>
+                
+                <label for="receiptUpload" class="upload-zone">
+                    <div class="upload-icon">📤</div>
+                    <div class="upload-text">Upload Receipt</div>
+                    <div class="upload-hint">Click to browse or drag & drop your payment receipt</div>
+                </label>
+                <input type="file" id="receiptUpload" accept="image/*,.pdf" onchange="handleFileUpload(event)">
+                
+                <div class="file-preview" id="filePreview">
+                    <div class="file-icon">✓</div>
+                    <div class="file-info">
+                        <div class="file-name" id="fileName"></div>
+                        <div class="file-size" id="fileSize"></div>
+                    </div>
+                    <button class="remove-file" onclick="removeFile()">×</button>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button class="submit-button" id="submitBtn" disabled onclick="completePayment()">
+                ✓ Confirm Payment
+            </button>
+
+            <!-- Instructions -->
+            <div class="instructions-card">
+                <div class="instructions-title">
+                    <span>💡</span>
+                    <span>Quick Guide</span>
+                </div>
+                <div class="instructions-grid">
+                    <div class="instruction-step">
+                        <div class="step-number">1</div>
+                        <div class="step-text">Open ABA Mobile app</div>
+                    </div>
+                    <div class="instruction-step">
+                        <div class="step-number">2</div>
+                        <div class="step-text">Scan the QR code</div>
+                    </div>
+                    <div class="instruction-step">
+                        <div class="step-number">3</div>
+                        <div class="step-text">Complete payment</div>
+                    </div>
+                    <div class="instruction-step">
+                        <div class="step-number">4</div>
+                        <div class="step-text">Upload receipt here</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let uploadedFile = null;
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                uploadedFile = file;
+                
+                document.getElementById('filePreview').classList.add('active');
+                document.getElementById('fileName').textContent = file.name;
+                document.getElementById('fileSize').textContent = formatFileSize(file.size);
+                
+                document.getElementById('submitBtn').disabled = false;
+            }
+        }
+
+        function removeFile() {
+            uploadedFile = null;
+            document.getElementById('filePreview').classList.remove('active');
+            document.getElementById('receiptUpload').value = '';
+            document.getElementById('submitBtn').disabled = true;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        function completePayment() {
+            if (!uploadedFile) {
+                alert('Please upload your payment receipt first.');
+                return;
+            }
+
+            alert('✅ Payment Completed Successfully!\n\nYour order has been confirmed.\nReceipt: ' + uploadedFile.name + '\n\nThank you for choosing MOJI FOOD!');
+        }
+
+        // Drag and drop
+        const uploadZone = document.querySelector('.upload-zone');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, () => {
+                uploadZone.style.borderColor = 'var(--primary)';
+                uploadZone.style.background = 'var(--bg-blue-soft)';
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, () => {
+                uploadZone.style.borderColor = 'var(--border)';
+                uploadZone.style.background = 'var(--bg-soft)';
+            }, false);
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            document.getElementById('receiptUpload').files = files;
+            handleFileUpload({ target: { files: files } });
+        }, false);
+    </script>
+</body>
+</html>

@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment History - MOJI FOOD</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+        }
+
+        .logo h1 {
+            color: #2d5016;
+            font-size: 1.8rem;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 0.8rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #FF6B35;
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.4rem;
+            color: #333;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .icon-btn:hover {
+            color: #FF6B35;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #FF6B35;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c2c 100%);
+            padding: 3rem 5%;
+            margin: 2rem 5%;
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .page-header h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* Container */
+        .container {
+            padding: 3rem 5%;
+            min-height: 60vh;
+        }
+
+        /* Summary Cards */
+        .summary-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .summary-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .summary-label {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #FF6B35;
+        }
+
+        .summary-trend {
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            color: #28a745;
+        }
+
+        .summary-trend.negative {
+            color: #dc3545;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .filter-tab.active {
+            background: #FF6B35;
+            color: white;
+            border-color: #FF6B35;
+        }
+
+        .filter-tab:hover {
+            border-color: #FF6B35;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 30px;
+            padding: 0.5rem 1.5rem;
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            padding: 0.3rem;
+            font-size: 0.95rem;
+        }
+
+        /* Payment Card */
+        .payment-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+        }
+
+        .payment-card:hover {
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .payment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .payment-info {
+            flex: 1;
+        }
+
+        .payment-id {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.3rem;
+        }
+
+        .payment-date {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .payment-method {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #f8f9fa;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .payment-status {
+            display: inline-block;
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-refunded {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .payment-amount-section {
+            text-align: right;
+        }
+
+        .amount-label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .payment-amount {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #FF6B35;
+        }
+
+        /* Payment Details */
+        .payment-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .detail-label {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .detail-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        /* Payment Actions */
+        .payment-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .primary-btn {
+            background: #FF6B35;
+            color: white;
+        }
+
+        .primary-btn:hover {
+            background: #e55a2b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .secondary-btn {
+            background: white;
+            color: #666;
+            border: 2px solid #ddd;
+        }
+
+        .secondary-btn:hover {
+            background: #f8f9fa;
+            border-color: #FF6B35;
+            color: #FF6B35;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .empty-state-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h2 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .browse-btn {
+            background: #FF6B35;
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .browse-btn:hover {
+            background: #e55a2b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Footer */
+        footer {
+            background: #2d5016;
+            color: white;
+            padding: 3rem 5%;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h4 {
+            margin-bottom: 1rem;
+            color: #c8e68f;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: #c8e68f;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 2rem;
+            }
+
+            .payment-header {
+                flex-direction: column;
+            }
+
+            .payment-amount-section {
+                text-align: left;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .filter-section {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .payment-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="logo-section">
+            <div class="logo">
+                <h1>MOJI FOOD</h1>
+                <p>Delivery For Customer</p>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/menu.html">Menu</a></li>
+                <li><a href="/search.html">Search</a></li>
+                <li><a href="/account.html">Account</a></li>
+            </ul>
+        </div>
+        <div class="nav-icons">
+            <button class="icon-btn" id="wishlistBtn" onclick="window.location.href='/favorites.html'">
+                ♥
+            </button>
+            <button class="icon-btn" id="calendarBtn">
+                📅
+            </button>
+            <button class="icon-btn" id="cartBtn" onclick="window.location.href='/cart.html'">
+                🛒
+                <span class="cart-count">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <h1>💳 Payment History</h1>
+        <p>View and manage all your transactions</p>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Summary Section -->
+        <div class="summary-section">
+            <div class="summary-card">
+                <div class="summary-icon">💰</div>
+                <div class="summary-label">Total Spent</div>
+                <div class="summary-value" id="totalSpent">$0.00</div>
+                <div class="summary-trend">📈 This month</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-icon">✅</div>
+                <div class="summary-label">Successful Payments</div>
+                <div class="summary-value" id="successCount" style="color: #28a745;">0</div>
+                <div class="summary-trend">All time</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-icon">⏳</div>
+                <div class="summary-label">Pending Payments</div>
+                <div class="summary-value" id="pendingCount" style="color: #ffc107;">0</div>
+                <div class="summary-trend">Current</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-icon">🔄</div>
+                <div class="summary-label">Refunds</div>
+                <div class="summary-value" id="refundAmount" style="color: #17a2b8;">$0.00</div>
+                <div class="summary-trend">Total refunded</div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-tabs">
+                <button class="filter-tab active" onclick="filterPayments('all')">All</button>
+                <button class="filter-tab" onclick="filterPayments('success')">Success</button>
+                <button class="filter-tab" onclick="filterPayments('pending')">Pending</button>
+                <button class="filter-tab" onclick="filterPayments('failed')">Failed</button>
+                <button class="filter-tab" onclick="filterPayments('refunded')">Refunded</button>
+            </div>
+            <div class="search-box">
+                <span>🔍</span>
+                <input type="text" id="searchInput" placeholder="Search by ID or amount..." onkeyup="searchPayments()">
+            </div>
+        </div>
+
+        <!-- Payments List -->
+        <div id="paymentsList">
+            <!-- Payments will be loaded here dynamically -->
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <div class="empty-state-icon">💳</div>
+            <h2>No Payment History</h2>
+            <p>You haven't made any payments yet. Start shopping now!</p>
+            <a href="/index.html" class="browse-btn">Browse Menu</a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>MOJI FOOD</h4>
+                <p>Delivering fresh and healthy food to your doorstep.</p>
+                <p>📞 000 123 456 789</p>
+                <p>📧 info@mojifood.com</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="/index.html">Home</a></li>
+                    <li><a href="/menu.html">Menu</a></li>
+                    <li><a href="/search.html">Search</a></li>
+                    <li><a href="/account.html">Account</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Customer Service</h4>
+                <ul>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Shipping Info</a></li>
+                    <li><a href="#">Returns</a></li>
+                    <li><a href="#">Track Order</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Follow Us</h4>
+                <ul>
+                    <li><a href="#">Facebook</a></li>
+                    <li><a href="#">Instagram</a></li>
+                    <li><a href="#">Twitter</a></li>
+                    <li><a href="#">YouTube</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 MOJI FOOD. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Sample payment data
+        const API_BASE = "https://lychou19.pythonanywhere.com/api";
+
+        function getToken() {
+            return localStorage.getItem("access");
+        }
+
+        /* ================= FETCH PAYMENTS ================= */
+async function fetchPayments() {
+    try {
+        const res = await fetch(`${API_BASE}/payments/`, {
+            headers: {
+                "Authorization": `Bearer ${getToken()}`
+            }
+        });
+
+        if (!res.ok) throw new Error("Failed to load payments");
+
+        const data = await res.json();
+
+        payments = data;          // store API data
+        calculateSummary();       // update summary cards
+        loadPayments();           // render payment cards
+
+    } catch (err) {
+        console.error(err);
+        alert("Unable to load payment history");
+    }
+}
+
+
+        // Current filter
+        let currentFilter = 'all';
+
+        // Load payments on page load
+        window.addEventListener('DOMContentLoaded', function () {
+            calculateSummary();
+            loadPayments();
+            updateCartCount();
+        });
+
+        function calculateSummary() {
+            const totalSpent = payments
+                .filter(p => p.status === 'success')
+                .reduce((sum, p) => sum + p.amount, 0);
+
+            const successCount = payments.filter(p => p.status === 'success').length;
+            const pendingCount = payments.filter(p => p.status === 'pending').length;
+            const refundAmount = payments
+                .filter(p => p.status === 'refunded')
+                .reduce((sum, p) => sum + p.amount, 0);
+
+            document.getElementById('totalSpent').textContent = `$${totalSpent.toFixed(2)}`;
+            document.getElementById('successCount').textContent = successCount;
+            document.getElementById('pendingCount').textContent = pendingCount;
+            document.getElementById('refundAmount').textContent = `$${refundAmount.toFixed(2)}`;
+        }
+
+        function loadPayments() {
+            const paymentsList = document.getElementById('paymentsList');
+            const emptyState = document.getElementById('emptyState');
+
+            // Filter payments based on current filter
+            const filteredPayments = currentFilter === 'all'
+                ? payments
+                : payments.filter(payment => payment.status === currentFilter);
+
+            if (filteredPayments.length === 0 && currentFilter === 'all') {
+                // Show empty state if no payments at all
+                emptyState.style.display = 'block';
+                paymentsList.innerHTML = '';
+            } else {
+                // Show payments
+                emptyState.style.display = 'none';
+
+                // Clear existing payments
+                paymentsList.innerHTML = '';
+
+                // Add filtered payments
+                if (filteredPayments.length === 0) {
+                    paymentsList.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔍</div><h2>No Payments Found</h2><p>No payments match this filter</p></div>';
+                } else {
+                    filteredPayments.forEach(payment => {
+                        const paymentCard = createPaymentCard(payment);
+                        paymentsList.appendChild(paymentCard);
+                    });
+                }
+            }
+        }
+
+        function createPaymentCard(payment) {
+            const card = document.createElement('div');
+            card.className = 'payment-card';
+
+            const statusClass = `status-${payment.status}`;
+            const statusText = payment.status.charAt(0).toUpperCase() + payment.status.slice(1);
+
+            const methodIcon = getMethodIcon(payment.method);
+            const cardInfo = payment.cardLast4 ? `****${payment.cardLast4}` : payment.method;
+
+            let actionsHTML = '';
+            if (payment.status === 'success') {
+                actionsHTML = `
+                    <button class="action-btn primary-btn" onclick="downloadReceipt('${payment.id}')">📄 Download Receipt</button>
+                    <button class="action-btn secondary-btn" onclick="viewOrder('${payment.orderId}')">👁️ View Order</button>
+                `;
+            } else if (payment.status === 'pending') {
+                actionsHTML = `
+                    <button class="action-btn primary-btn" onclick="retryPayment('${payment.id}')">🔄 Retry Payment</button>
+                    <button class="action-btn secondary-btn" onclick="cancelPayment('${payment.id}')">❌ Cancel</button>
+                `;
+            } else if (payment.status === 'failed') {
+                actionsHTML = `
+                    <button class="action-btn primary-btn" onclick="retryPayment('${payment.id}')">🔄 Retry Payment</button>
+                    <button class="action-btn secondary-btn" onclick="contactSupport('${payment.id}')">💬 Contact Support</button>
+                `;
+            } else if (payment.status === 'refunded') {
+                actionsHTML = `
+                    <button class="action-btn secondary-btn" onclick="viewRefund('${payment.id}')">🔍 View Refund Details</button>
+                `;
+            }
+
+            card.innerHTML = `
+                <div class="payment-header">
+                    <div class="payment-info">
+                        <div class="payment-id">${payment.id}</div>
+                        <div class="payment-date">📅 ${payment.date}</div>
+                        <div class="payment-method">${methodIcon} ${cardInfo}</div>
+                    </div>
+                    <div class="payment-amount-section">
+                        <div class="amount-label">Amount</div>
+                        <div class="payment-amount">$${payment.amount.toFixed(2)}</div>
+                        <span class="payment-status ${statusClass}">${statusText}</span>
+                    </div>
+                </div>
+                <div class="payment-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Order ID</div>
+                        <div class="detail-value">${payment.orderId}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Transaction ID</div>
+                        <div class="detail-value">${payment.transactionId}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Payment Method</div>
+                        <div class="detail-value">${payment.method}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Description</div>
+                        <div class="detail-value">${payment.description}</div>
+                    </div>
+                </div>
+                <div class="payment-actions">
+                    ${actionsHTML}
+                </div>
+            `;
+
+            return card;
+        }
+
+        function getMethodIcon(method) {
+            const icons = {
+                'Credit Card': '💳',
+                'Debit Card': '💳',
+                'PayPal': '🅿️',
+                'Apple Pay': '🍎',
+                'Google Pay': '🔷'
+            };
+            return icons[method] || '💳';
+        }
+
+        function filterPayments(status) {
+            currentFilter = status;
+
+            // Update active tab
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            loadPayments();
+        }
+
+        function searchPayments() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const paymentsList = document.getElementById('paymentsList');
+
+            const filteredPayments = payments.filter(payment =>
+                payment.id.toLowerCase().includes(searchTerm) ||
+                payment.amount.toString().includes(searchTerm) ||
+                payment.orderId.toLowerCase().includes(searchTerm)
+            );
+
+            paymentsList.innerHTML = '';
+
+            if (filteredPayments.length === 0) {
+                paymentsList.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔍</div><h2>No Results Found</h2><p>Try searching with different keywords</p></div>';
+            } else {
+                filteredPayments.forEach(payment => {
+                    const paymentCard = createPaymentCard(payment);
+                    paymentsList.appendChild(paymentCard);
+                });
+            }
+        }
+
+        function downloadReceipt(paymentId) {
+            alert(`Downloading receipt for ${paymentId}...`);
+            // In real app, generate and download PDF receipt
+        }
+
+        function viewOrder(orderId) {
+            alert(`Viewing order ${orderId}...`);
+            window.location.href = `/order_history.html?order=${orderId}`;
+        }
+
+        function retryPayment(paymentId) {
+            if (confirm(`Retry payment ${paymentId}?`)) {
+                alert(`Retrying payment...`);
+                // In real app, redirect to payment page
+            }
+        }
+
+        function cancelPayment(paymentId) {
+            if (confirm(`Cancel payment ${paymentId}?`)) {
+                alert(`Payment cancelled.`);
+                const payment = payments.find(p => p.id === paymentId);
+                if (payment) {
+                    payment.status = 'failed';
+                    loadPayments();
+                    calculateSummary();
+                }
+            }
+        }
+
+        function viewRefund(paymentId) {
+            alert(`Viewing refund details for ${paymentId}...`);
+            // In real app, show refund details modal
+        }
+
+        function contactSupport(paymentId) {
+            alert(`Contacting support about ${paymentId}...`);
+            // In real app, open support chat or form
+        }
+
+        function updateCartCount() {
+            const cartCount = localStorage.getItem('cartCount') || '0';
+            document.querySelector('.cart-count').textContent = cartCount;
+        }
+
+        // Navigation button handlers
+        document.getElementById('calendarBtn').addEventListener('click', function () {
+            window.location.href = '/book_time.html';
+        });
+    </script>
+</body>
+
+</html>

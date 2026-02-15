@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receipt - MOJI FOOD</title>
+
+<style>
+body{
+    font-family: "Segoe UI", sans-serif;
+    background:#f4f6f9;
+    display:flex;
+    justify-content:center;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:420px;
+    background:white;
+    border-radius:16px;
+    padding:20px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.08);
+}
+
+h2{
+    text-align:center;
+    color:#e97a42;
+    margin-bottom:15px;
+}
+
+.item{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:10px;
+    font-size:15px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:20px;
+    border:none;
+    background:#e97a42;
+    color:white;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+button:hover{
+    opacity:0.9;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>MOJI FOOD</h2>
+
+  <div id="content"></div>
+
+  <button onclick="finish()">Back Home</button>
+</div>
+
+<script>
+
+/* ================= LOAD SAVED LOCATION ================= */
+const locationData =
+    JSON.parse(sessionStorage.getItem("savedLocation"));
+
+if (!locationData) {
+    alert("No receipt data found");
+    window.location.href = "order-online.html";
+}
+
+/* ================= DISPLAY DATA ================= */
+document.getElementById("content").innerHTML = `
+  <div class="item">
+    <strong>Name:</strong>
+    <span>${locationData.name || "-"}</span>
+  </div>
+
+  <div class="item">
+    <strong>Phone:</strong>
+    <span>${locationData.phone || "-"}</span>
+  </div>
+
+  <div class="item">
+    <strong>Address:</strong>
+    <span>${locationData.detail_address || "-"}</span>
+  </div>
+
+  <div class="item">
+    <strong>Latitude:</strong>
+    <span>${locationData.latitude || "-"}</span>
+  </div>
+
+  <div class="item">
+    <strong>Longitude:</strong>
+    <span>${locationData.longitude || "-"}</span>
+  </div>
+`;
+
+/* ================= FINISH ================= */
+function finish(){
+    sessionStorage.removeItem("savedLocation");
+    window.location.href="index.html";
+}
+
+</script>
+
+</body>
+</html>

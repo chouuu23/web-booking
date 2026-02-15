@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Order History - MOJI FOOD</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            background: #f5f7fa;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 16px;
+        }
+
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 26px;
+            font-weight: bold;
+            color: #FF6B35;
+        }
+
+        .back-btn {
+            background: #FF6B35;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .back-btn:hover {
+            background: #e55a2b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .orders-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .order-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px 24px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+            transition: transform 0.25s, box-shadow 0.25s;
+            cursor: pointer;
+        }
+
+        .order-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.18);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .order-id {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .order-status {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-delivered {
+            background: #e7f8ef;
+            color: #1f9254;
+        }
+
+        .status-pending {
+            background: #fff4e5;
+            color: #d97b00;
+        }
+
+        .status-cancelled {
+            background: #fde8e8;
+            color: #b42318;
+        }
+
+        .order-items {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .order-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #eee;
+            padding-top: 12px;
+        }
+
+        .order-date {
+            font-size: 13px;
+            color: #777;
+        }
+
+        .order-total {
+            font-size: 16px;
+            font-weight: 700;
+            color: #FF6B35;
+        }
+
+        .empty {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            color: #777;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header-row">
+            <div class="page-title">Order History</div>
+            <button class="back-btn" onclick="goHome()">← Back to Home</button>
+        </div>
+
+        <div id="orders" class="orders-list"></div>
+    </div>
+
+    <script>
+        function goHome() {
+            window.location.href = "index.html";
+        }
+
+        async function loadOrders() {
+           const token =
+    localStorage.getItem("access") ||
+    localStorage.getItem("access_token");
+
+            if (!token) {
+                alert("Please login first");
+                window.location.href = "login.html";
+                return;
+            }
+
+            try {
+                const res = await fetch(
+                    "https://lychou19.pythonanywhere.com/api/bookings/""
+"
+,
+                    {
+                        headers: {
+                            "Authorization": "Bearer " + token
+                        }
+                    }
+                );
+
+                if (res.status === 401) {
+                    localStorage.clear();
+                    alert("Session expired. Please login again.");
+                    window.location.href = "login.html";
+                    return;
+                }
+
+                const raw = await res.json();
+
+                // Support paginated and non-paginated APIs
+                const data = Array.isArray(raw) ? raw : raw.results || [];
+
+                const container = document.getElementById("orders");
+                container.innerHTML = "";
+
+                if (!data.length) {
+                    container.innerHTML = `
+                        <div class="empty">
+                            <h3>No orders yet</h3>
+                            <p>Start ordering delicious food today 🍔🍕</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                data.forEach(order => {
+
+                    const status = (order.status || order.payment_status || "PENDING").toUpperCase();
+
+                    const statusClass =
+                        status === "PAID" || status === "DELIVERED"
+                            ? "status-delivered"
+                            : status === "PENDING" || status === "UNPAID"
+                                ? "status-pending"
+                                : "status-cancelled";
+
+                    const total = Number(order.total ?? order.total_price ?? 0).toFixed(2);
+
+                    container.innerHTML += `
+                        <div class="order-card" onclick="goToOrder(${order.id})">
+
+                            <div class="order-header">
+                                <div class="order-id">Order #${order.id}</div>
+                                <div class="order-status ${statusClass}">
+                                    ${status}
+                                </div>
+                            </div>
+
+                            <div class="order-items">
+                                ${order.items_summary || "Multiple items"}
+                            </div>
+
+                            <div class="order-footer">
+                                <div class="order-date">
+                                    📅 ${order.created_at ? new Date(order.created_at).toLocaleDateString() : "-"}
+                                </div>
+                                <div class="order-total">
+                                    $${total}
+                                </div>
+                            </div>
+
+                        </div>
+                    `;
+                });
+
+            } catch (err) {
+                console.error(err);
+                alert("Failed to load orders");
+            }
+        }
+
+        function goToOrder(orderId) {
+            window.location.href = `order_detail.html?id=${orderId}`;
+        }
+
+        loadOrders();
+    </script>
+
+</body>
+</html>

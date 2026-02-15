@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Online - MOJI FOOD</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+body {
+    font-family: "Segoe UI", sans-serif;
+    background: #f5f7fb;
+    margin: 0;
+    color: #333;
+}
+
+.order-container {
+    max-width: 900px;
+    margin: 30px auto;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+/* HEADER */
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid #eee;
+}
+
+.order-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.close-btn {
+    font-size: 22px;
+    cursor: pointer;
+}
+
+/* MAP */
+.map-wrapper {
+    position: relative;
+}
+
+#map {
+    height: 260px;
+    width: 100%;
+}
+
+.delivery-info {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: #fff;
+    padding: 12px 16px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+    font-size: 14px;
+}
+
+.delivery-info div {
+    margin-bottom: 6px;
+}
+
+/* FORM */
+.form-section {
+    padding: 24px;
+}
+
+.address-box {
+    background: #f1f3f7;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 6px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    font-size: 15px;
+}
+
+/* SUBMIT */
+.submit-btn {
+    background: #1e4fff;
+    color: #fff;
+    border: none;
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.submit-btn:hover {
+    background: #163edc;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+    .order-container {
+        margin: 0;
+        border-radius: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="order-container">
+
+    <!-- HEADER -->
+    <div class="order-header">
+        <h2>Order Online</h2>
+        <span class="close-btn" onclick="history.back()">✕</span>
+    </div>
+
+    <!-- MAP -->
+    <div class="map-wrapper">
+        <div id="map"></div>
+
+        <div class="delivery-info">
+            <div>🟢 Delivery: $20+</div>
+            <div>🟠 $50+ → $1.50</div>
+            <div>🟠 Below $50 → $2.00</div>
+        </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="form-section">
+
+        <div class="address-box">
+            📍 unnamed road, Khan Kamboul 120905, Cambodia
+        </div>
+
+        <div class="form-group">
+            <label>Name</label>
+            <input type="text" placeholder="Enter your name">
+        </div>
+
+        <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" placeholder="098xxxxxx">
+        </div>
+
+        <div class="form-group">
+            <label>City</label>
+            <input type="text" placeholder="Phnom Penh">
+        </div>
+
+        <button class="submit-btn">
+            Confirm Order
+        </button>
+
+    </div>
+
+</div>
+
+<!-- MAP SCRIPT -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+const map = L.map('map').setView([11.5564, 104.9282], 13);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors'
+}).addTo(map);
+
+L.marker([11.5564, 104.9282]).addTo(map)
+    .bindPopup("Delivery Location")
+    .openPopup();
+</script>
+
+</body>
+</html>

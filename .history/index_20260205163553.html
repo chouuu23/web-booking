@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>MOJI FOOD - Home</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav>
+        <div class="logo-section">
+            <h1>MOJI FOOD</h1>
+            <p>Delivery For Customer</p>
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="/index.html">Home</a></li>
+            <li><a href="/menu.html">Menu</a></li>
+            <li><a href="/search.html">Search</a></li>
+            <li><a href="/account.html">Account</a></li>
+        </ul>
+
+        <div class="nav-icons">
+            <a href="/cart.html">🛒</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <h2>Fresh & Healthy Food</h2>
+            <p>Order your favorite food now</p>
+        </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="container">
+        <h2 class="section-title">Best Selling Food</h2>
+
+        <!-- IMPORTANT: Backend products render here -->
+        <div class="products-grid" id="productsGrid"></div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>© 2026 MOJI FOOD. All rights reserved.</p>
+    </footer>
+
+    <!-- JS -->
+    <script src="/static/js/product.js"></script>
+</body>
+</html>

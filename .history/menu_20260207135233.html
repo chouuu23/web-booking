@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Menu - MOJI FOOD</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<nav>
+    <div class="logo-section">
+        <div class="logo">
+            <h1>MOJI FOOD</h1>
+            <p>Delivery For Customer</p>
+        </div>
+        <ul class="nav-links">
+            <li><a href="/index.html">Home</a></li>
+            <li><a href="/menu.html" class="active">Menu</a></li>
+            <li><a href="/search.html">Search</a></li>
+            <li><a href="/account.html">Account</a></li>
+        </ul>
+    </div>
+    <div class="nav-icons">
+        <a href="/favorite.html" class="icon-btn">❤️</a>
+        <a href="/user_info.html" class="icon-btn">📅</a>
+        <a href="/cart.html" class="icon-btn">
+            🛒 <span class="cart-count">0</span>
+        </a>
+    </div>
+</nav>
+
+<!-- ================= HEADER ================= -->
+<section class="menu-header">
+    <div class="container">
+        <h1>Our Menu</h1>
+        <p>Discover our delicious selection of food and drinks</p>
+    </div>
+</section>
+
+<!-- ================= CONTENT ================= -->
+<main class="container">
+
+    <!-- ===== CATEGORY FILTER ===== -->
+    <section class="categories-section">
+        <h2>Categories</h2>
+        <div class="categories">
+            <div class="category active" data-category="all">🍽️ All</div>
+            <div class="category" data-category="food">🍔 Food</div>
+            <div class="category" data-category="drink">🥤 Drink</div>
+            <div class="category" data-category="cake">🍰 Cake</div>
+            <div class="category" data-category="snack">🍿 Snack</div>
+        </div>
+    </section>
+
+    <!-- ===== PRODUCTS GRID ===== -->
+    <section class="products-section">
+        <div class="products products-grid" id="productsGrid">
+            <!-- Products load from API -->
+        </div>
+    </section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+    <div class="footer-content">
+        <div class="footer-section">
+            <h4>MOJI FOOD</h4>
+            <p>Delivering fresh and healthy food to your doorstep.</p>
+            <p>📞 000 123 456 789</p>
+            <p>📧 info@mojifood.com</p>
+        </div>
+        <div class="footer-section">
+            <h4>Quick Links</h4>
+            <ul>
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/menu.html">Menu</a></li>
+                <li><a href="/search.html">Search</a></li>
+                <li><a href="/account.html">Account</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h4>Customer Service</h4>
+            <ul>
+                <li><a href="#">FAQ</a></li>
+                <li><a href="#">Shipping Info</a></li>
+                <li><a href="#">Returns</a></li>
+                <li><a href="#">Track Order</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h4>Follow Us</h4>
+            <ul>
+                <li><a href="#">Facebook</a></li>
+                <li><a href="#">Instagram</a></li>
+                <li><a href="#">Twitter</a></li>
+                <li><a href="#">YouTube</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2026 MOJI FOOD. All rights reserved.</p>
+    </div>
+</footer>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+/* ================= CONFIG ================= */
+const API_URL = "https://lychou19.pythonanywhere.com/api/products/";
+
+/* ================= STATE ================= */
+let allProducts = [];
+let currentCategory = "all";
+
+/* ================= LOAD ================= */
+document.addEventListener("DOMContentLoaded", () => {
+    fetchProducts();
+    setupCategoryFilters();
+});
+
+/* ================= FETCH PRODUCTS ================= */
+async function fetchProducts() {
+    try {
+        const res = await fetch(API_URL);
+        allProducts = await res.json();
+        renderProducts();
+    } catch (err) {
+        console.error("API Error:", err);
+    }
+}
+
+/* ================= RENDER ================= */
+function renderProducts() {
+    const grid = document.getElementById("productsGrid");
+    grid.innerHTML = "";
+
+    const filtered =
+        currentCategory === "all"
+            ? allProducts
+            : allProducts.filter(p => {
+                if (!p.category) return false;
+
+                // CASE A: category object
+                if (typeof p.category === "object") {
+                    return p.category.name.toLowerCase() === currentCategory;
+                }
+
+                // CASE B: category string
+                if (typeof p.category === "string") {
+                    return p.category.toLowerCase() === currentCategory;
+                }
+
+                return false;
+            });
+
+    if (filtered.length === 0) {
+        grid.innerHTML = `
+            <p style="grid-column:1/-1;text-align:center;color:#666">
+                No products found
+            </p>
+        `;
+        return;
+    }
+
+    filtered.forEach(product => {
+        grid.appendChild(createProductCard(product));
+    });
+}
+
+
+/* ================= PRODUCT CARD ================= */
+function createProductCard(product) {
+    const div = document.createElement("div");
+    div.className = "product";
+
+    // ✅ SAFE FIX (works for BOTH id & productId)
+    const productId = product.productId || product.id;
+
+    // ✅ SAFE IMAGE FIX
+    const imageUrl = product.image && product.image.startsWith("http")
+        ? product.image
+        : `https://lychou19.pythonanywhere.com${product.image}`;
+
+    div.innerHTML = `
+        <div class="product-image">
+            <img src="${imageUrl}" alt="${product.name}">
+            ${product.isPopular ? `<span class="badge">Popular</span>` : ""}
+        </div>
+        <div class="product-info">
+            <h3>${product.name}</h3>
+            <p class="price">$${Number(product.price).toFixed(2)}</p>
+            <button class="order-btn" onclick="goToDetail(${productId})">
+                Order Now
+            </button>
+        </div>
+    `;
+    return div;
+}
+
+
+/* ================= CATEGORY ================= */
+function setupCategoryFilters() {
+    document.querySelectorAll(".category").forEach(cat => {
+        cat.addEventListener("click", () => {
+            document.querySelectorAll(".category").forEach(c => c.classList.remove("active"));
+            cat.classList.add("active");
+            currentCategory = cat.dataset.category;
+            renderProducts();
+        });
+    });
+}
+
+/* ================= ROUTE ================= */
+function goToDetail(id) {
+    window.location.href = `product.html?id=${id}`;
+}
+</script>
+
+</body>
+</html>

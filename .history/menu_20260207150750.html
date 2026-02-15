@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Menu - MOJI FOOD</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- MAIN STYLE -->
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <!-- SEARCH BAR STYLE (PAGE-SPECIFIC) -->
+    <style>
+        .search-section {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .search-input {
+            width: 100%;
+            max-width: 420px;
+            padding: 12px 18px;
+            border-radius: 30px;
+            border: 1px solid #ddd;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: #ff7a18;
+            box-shadow: 0 0 0 2px rgba(255, 122, 24, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+<!-- ================= IMPORTED COMPONENTS ================= -->
+
+<div id="header"></div>
+
+<!-- ================= PAGE HEADER ================= -->
+<section class="menu-header">
+    <div class="container">
+        <h1>Our Menu</h1>
+        <p>Discover our delicious selection of food and drinks</p>
+    </div>
+</section>
+
+<!-- ================= CONTENT ================= -->
+<main class="container">
+
+    <!-- ===== CATEGORY FILTER ===== -->
+    <section class="categories-section">
+        <h2>Categories</h2>
+        <div class="categories">
+            <div class="category active" data-category="all">🍽️ All</div>
+            <div class="category" data-category="food">🍔 Food</div>
+            <div class="category" data-category="drink">🥤 Drink</div>
+            <div class="category" data-category="cake">🍰 Cake</div>
+            <div class="category" data-category="snack">🍿 Snack</div>
+        </div>
+    </section>
+
+    <!-- ===== SEARCH BAR ===== -->
+    <section class="search-section">
+        <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search food, drink, cake..."
+        />
+    </section>
+
+    <!-- ===== PRODUCTS GRID ===== -->
+    <section class="products-section">
+        <div class="products products-grid" id="productsGrid">
+            <!-- Products load here -->
+        </div>
+    </section>
+
+</main>
+
+<!-- ================= IMPORTED FOOTER ================= -->
+<div id="footer"></div>
+
+<!-- ================= GLOBAL COMPONENT LOADER ================= -->
+<script src="/static/js/include.js"></script>
+
+<!-- ================= PAGE SCRIPT ================= -->
+<script>
+/* ================= CONFIG ================= */
+const API_URL = "https://lychou19.pythonanywhere.com/api/products/";
+
+/* ================= STATE ================= */
+let allProducts = [];
+let currentCategory = "all";
+let searchQuery = "";
+
+/* ================= CATEGORY MAP ================= */
+const CATEGORY_MAP = {
+    1: "food",
+    2: "snack",
+    3: "cake",
+    4: "drink"
+};
+
+/* ================= LOAD ================= */
+document.addEventListener("DOMContentLoaded", () => {
+    fetchProducts();
+    setupCategoryFilters();
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+        searchQuery = e.target.value.toLowerCase();
+        renderProducts();
+    });
+});
+
+/* ================= FETCH PRODUCTS ================= */
+async function fetchProducts() {
+    try {
+        const res = await fetch(API_URL);
+        allProducts = await res.json();
+        renderProducts();
+    } catch (err) {
+        console.error("API Error:", err);
+    }
+}
+
+/* ================= RENDER PRODUCTS ================= */
+function renderProducts() {
+    const grid = document.getElementById("productsGrid");
+    grid.innerHTML = "";
+
+    let filtered = allProducts;
+
+    if (currentCategory !== "all") {
+        filtered = filtered.filter(p => {
+            if (p.category_id && CATEGORY_MAP[p.category_id]) {
+                return CATEGORY_MAP[p.category_id] === currentCategory;
+            }
+            if (typeof p.category === "number" && CATEGORY_MAP[p.category]) {
+                return CATEGORY_MAP[p.category] === currentCategory;
+            }
+            if (typeof p.category === "object" && p.category?.categoryName) {
+                return p.category.categoryName.toLowerCase() === currentCategory;
+            }
+            if (typeof p.category === "string") {
+                return p.category.toLowerCase() === currentCategory;
+            }
+            return false;
+        });
+    }
+
+    if (searchQuery) {
+        filtered = filtered.filter(p =>
+            p.name.toLowerCase().includes(searchQuery)
+        );
+    }
+
+    if (filtered.length === 0) {
+        grid.innerHTML = `
+            <p style="grid-column:1/-1;text-align:center;color:#666">
+                No products found
+            </p>
+        `;
+        return;
+    }
+
+    filtered.forEach(product => {
+        grid.appendChild(createProductCard(product));
+    });
+}
+
+/* ================= PRODUCT CARD ================= */
+function createProductCard(product) {
+    const div = document.createElement("div");
+    div.className = "product";
+
+    const productId = product.productId || product.id;
+
+    const imageUrl =
+        product.image && product.image.startsWith("http")
+            ? product.image
+            : `https://lychou19.pythonanywhere.com${product.image}`;
+
+    div.innerHTML = `
+        <div class="product-image">
+            <img src="${imageUrl}" alt="${product.name}">
+            ${product.isPopular ? `<span class="badge">Popular</span>` : ""}
+        </div>
+        <div class="product-info">
+            <h3>${product.name}</h3>
+            <p class="price">$${Number(product.price).toFixed(2)}</p>
+            <button class="order-btn" onclick="goToDetail(${productId})">
+                Order Now
+            </button>
+        </div>
+    `;
+    return div;
+}
+
+/* ================= CATEGORY FILTER ================= */
+function setupCategoryFilters() {
+    document.querySelectorAll(".category").forEach(cat => {
+        cat.addEventListener("click", () => {
+            document.querySelectorAll(".category").forEach(c =>
+                c.classList.remove("active")
+            );
+            cat.classList.add("active");
+            currentCategory = cat.dataset.category;
+            renderProducts();
+        });
+    });
+}
+
+/* ================= ROUTE ================= */
+function goToDetail(id) {
+    window.location.href = `product.html?id=${id}`;
+}
+</script>
+
+</body>
+</html>

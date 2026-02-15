@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Favorites - MOJI FOOD</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+        }
+
+        .logo h1 {
+            color: #2d5016;
+            font-size: 1.8rem;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 0.8rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #FF6B35;
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.4rem;
+            color: #333;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .icon-btn:hover {
+            color: #FF6B35;
+        }
+
+        .icon-btn.active {
+            color: #FF6B35;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #FF6B35;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c2c 100%);
+            padding: 3rem 5%;
+            margin: 2rem 5%;
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .page-header h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* Container */
+        .container {
+            padding: 3rem 5%;
+            min-height: 60vh;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+        }
+
+        .empty-state-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h2 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .browse-btn {
+            background: #FF6B35;
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .browse-btn:hover {
+            background: #e55a2b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Favorites Grid */
+        .favorites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .favorite-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .favorite-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+        }
+
+        .favorite-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .favorite-content {
+            padding: 1.5rem;
+        }
+
+        .favorite-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .favorite-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .favorite-category {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .favorite-price {
+            color: #FF6B35;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .favorite-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .add-to-cart-btn {
+            background: #FF6B35;
+            color: white;
+        }
+
+        .add-to-cart-btn:hover {
+            background: #e55a2b;
+            transform: scale(1.05);
+        }
+
+        .remove-btn {
+            background: white;
+            color: #666;
+            border: 2px solid #ddd;
+        }
+
+        .remove-btn:hover {
+            background: #f8f9fa;
+            border-color: #FF6B35;
+            color: #FF6B35;
+        }
+
+        .remove-favorite {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FF6B35;
+        }
+
+        .remove-favorite:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .filter-tab.active {
+            background: #FF6B35;
+            color: white;
+            border-color: #FF6B35;
+        }
+
+        .filter-tab:hover {
+            border-color: #FF6B35;
+        }
+
+        .favorites-count {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        /* Footer */
+        footer {
+            background: #2d5016;
+            color: white;
+            padding: 3rem 5%;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h4 {
+            margin-bottom: 1rem;
+            color: #c8e68f;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: #c8e68f;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 2rem;
+            }
+
+            .favorites-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .filter-section {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="logo-section">
+            <div class="logo">
+                <h1>MOJI FOOD</h1>
+                <p>Delivery For Customer</p>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/menu.html">Menu</a></li>
+                <li><a href="/search.html">Search</a></li>
+                <li><a href="/account.html">Account</a></li>
+            </ul>
+        </div>
+        <div class="nav-icons">
+            <a href="/favorite.html" class="icon-btn" id="cartBtn" style="text-decoration: none; display: inline-block;">
+                ❤️
+                <span class="cart-count">0</span>
+            </a>
+            <a href="/user_info.html" class="icon-btn" id="cartBtn" style="text-decoration: none; display: inline-block;">
+                📅
+                <span class="cart-count">0</span>
+            </a>
+            <a href="/cart.html" class="icon-btn" id="cartBtn" style="text-decoration: none; display: inline-block;">
+                🛒
+                <span class="cart-count">0</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <h1>❤️ My Favorites</h1>
+        <p>Your saved items are waiting for you!</p>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Filter Section (shown when there are favorites) -->
+        <div class="filter-section" id="filterSection" style="display: none;">
+            <div class="favorites-count">
+                <span id="favoritesCount">0</span> items in your favorites
+            </div>
+            <div class="filter-tabs">
+            <button class="filter-tab active" onclick="setActive(this); filterProducts('all')">All</button>
+
+            <button class="filter-tab" onclick="setActive(this); filterProducts('food')">Food</button>
+
+            <button class="filter-tab" onclick="setActive(this); filterProducts('snack')">Snack</button>
+
+            <button class="filter-tab" onclick="setActive(this); filterProducts('cake')">Cake</button>
+
+            <button class="filter-tab" onclick="setActive(this); filterProducts('drink')">Drink</button>
+        </div>
+        </div>
+
+        <!-- Favorites Grid -->
+        <div class="favorites-grid" id="favoritesGrid">
+            <!-- Favorites will be loaded here dynamically -->
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState">
+            <div class="empty-state-icon">💔</div>
+            <h2>No Favorites Yet</h2>
+            <p>Start adding your favorite items to see them here!</p>
+            <a href="/index.html" class="browse-btn">Browse Menu</a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>MOJI FOOD</h4>
+                <p>Delivering fresh and healthy food to your doorstep.</p>
+                <p>📞 000 123 456 789</p>
+                <p>📧 info@mojifood.com</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="/index.html">Home</a></li>
+                    <li><a href="/menu.html">Menu</a></li>
+                    <li><a href="/search.html">Search</a></li>
+                    <li><a href="/account.html">Account</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Customer Service</h4>
+                <ul>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Shipping Info</a></li>
+                    <li><a href="#">Returns</a></li>
+                    <li><a href="#">Track Order</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Follow Us</h4>
+                <ul>
+                    <li><a href="#">Facebook</a></li>
+                    <li><a href="#">Instagram</a></li>
+                    <li><a href="#">Twitter</a></li>
+                    <li><a href="#">YouTube</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 MOJI FOOD. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+
+        let currentCategory = "all";
+
+/* ================= FAVORITES STORAGE ================= */
+const FAVORITES_KEY = "favorites";
+const CART_KEY = "cart";
+
+/* ================= LOAD PAGE ================= */
+window.addEventListener("DOMContentLoaded", () => {
+    loadFavorites();
+    updateCartCount();
+});
+
+/* ================= FAVORITES ================= */
+function getFavorites() {
+    return JSON.parse(localStorage.getItem(FAVORITES_KEY)) || [];
+}
+
+function saveFavorites(items) {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(items));
+}
+
+function loadFavorites() {
+    const favoritesGrid = document.getElementById("favoritesGrid");
+    const emptyState = document.getElementById("emptyState");
+    const filterSection = document.getElementById("filterSection");
+    const favoritesCount = document.getElementById("favoritesCount");
+
+    const favorites = getFavorites();
+
+    if (favorites.length === 0) {
+        emptyState.style.display = "block";
+        favoritesGrid.style.display = "none";
+        filterSection.style.display = "none";
+        return;
+    }
+
+    emptyState.style.display = "none";
+    favoritesGrid.style.display = "grid";
+    filterSection.style.display = "flex";
+
+    favoritesCount.textContent = favorites.length;
+    favoritesGrid.innerHTML = "";
+
+    const filtered =
+    currentCategory === "all"
+        ? favorites
+        : favorites.filter(item => item.category === currentCategory);
+
+if (filtered.length === 0) {
+    favoritesGrid.innerHTML =
+        `<p style="grid-column:1/-1;text-align:center;color:#666;">
+            No items in this category
+         </p>`;
+    return;
+}
+
+filtered.forEach(item => {
+    favoritesGrid.appendChild(createFavoriteCard(item));
+});
+
+}
+
+function createFavoriteCard(item) {
+    const card = document.createElement("div");
+    card.className = "favorite-card";
+
+    card.innerHTML = `
+        <button class="remove-favorite" onclick="removeFromFavorites(${item.id})">✕</button>
+        <img src="${item.image}" class="favorite-image">
+        <div class="favorite-content">
+            <h3 class="favorite-name">${item.name}</h3>
+            <p class="favorite-category">${capitalize(item.category)}</p>
+            <p class="favorite-price">$${item.price.toFixed(2)}</p>
+            <div class="favorite-actions">
+                <button class="action-btn add-to-cart-btn" onclick="addToCart(${item.id})">🛒 Add to Cart</button>
+            </div>
+        </div>
+    `;
+    return card;
+}
+
+function setActive(button) {
+    document.querySelectorAll(".filter-tab").forEach(tab => {
+        tab.classList.remove("active");
+    });
+    button.classList.add("active");
+}
+
+function filterProducts(category) {
+    currentCategory = category;
+    loadFavorites();
+}
+
+function removeFromFavorites(id) {
+    let favorites = getFavorites();
+    favorites = favorites.filter(item => item.id !== id);
+    saveFavorites(favorites);
+    loadFavorites();
+}
+
+/* ================= CART ================= */
+function getCart() {
+    return JSON.parse(localStorage.getItem(CART_KEY)) || [];
+}
+
+function saveCart(cart) {
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+}
+
+function addToCart(id) {
+    const favorites = getFavorites();
+    const product = favorites.find(item => item.id === id);
+    if (!product) return;
+
+    const cart = getCart();
+    cart.push({ ...product, quantity: 1 });
+    saveCart(cart);
+    updateCartCount();
+    alert("Added to cart!");
+}
+
+function updateCartCount() {
+    const count = getCart().length;
+    document.querySelectorAll(".cart-count").forEach(el => {
+        el.textContent = count;
+    });
+}
+
+/* ================= HELPERS ================= */
+function capitalize(text) {
+    return text.charAt(0).toUpperCase() + text.slice(1);
+}
+</script>
+
+</body>
+</html>

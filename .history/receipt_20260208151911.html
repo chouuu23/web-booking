@@ -1,0 +1,234 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Receipt - MOJI FOOD</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #f5f7fa;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #FF6B35;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .label {
+            color: #777;
+        }
+
+        .items {
+            margin-top: 20px;
+            border-top: 1px solid #eee;
+            padding-top: 16px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .total {
+            margin-top: 16px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: right;
+            color: #FF6B35;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #FF6B35;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-print,
+        .btn-download {
+            padding: 12px 18px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .btn-print {
+            background: #FF6B35;
+            color: white;
+        }
+
+        .btn-print:hover {
+            background: #e55a2b;
+        }
+
+        .btn-download {
+            background: #eee;
+            color: #333;
+        }
+
+        .btn-download:hover {
+            background: #ddd;
+        }
+
+        /* ===== PRINT MODE ===== */
+        @media print {
+            body {
+                background: white;
+            }
+
+            .btn-print,
+            .btn-download,
+            .back {
+                display: none !important;
+            }
+
+            .container {
+                margin: 0;
+                padding: 0;
+            }
+
+            .card {
+                box-shadow: none;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🧾 Receipt</h1>
+
+    <div style="margin-bottom:20px; display:flex; gap:12px;">
+        <button onclick="printInvoice()" class="btn-print">🖨️ Print Invoice</button>
+        <button onclick="downloadPDF()" class="btn-download">📄 Download PDF</button>
+    </div>
+
+    <div class="card">
+        <div class="row">
+            <span class="label">Order ID</span>
+            <span id="orderId"></span>
+        </div>
+
+        <div class="row">
+            <span class="label">Table</span>
+            <span id="tableName"></span>
+        </div>
+
+        <div class="row">
+            <span class="label">Date</span>
+            <span id="orderDate"></span>
+        </div>
+
+        <div class="row">
+            <span class="label">Time</span>
+            <span id="orderTime"></span>
+        </div>
+
+        <div class="items">
+            <h3>Items</h3>
+            <div id="items"></div>
+        </div>
+
+        <div class="total">
+            Total: $<span id="totalPrice"></span>
+        </div>
+    </div>
+
+    <a href="order_history.html" class="back">← Back to Orders</a>
+</div>
+
+<script>
+    const token = localStorage.getItem("access_token");
+    const params = new URLSearchParams(window.location.search);
+    const orderId = params.get("id");
+
+    if (!token || !orderId) {
+        window.location.href = "login.html";
+    }
+
+    async function loadReceipt() {
+        try {
+            const res = await fetch(
+                `https://lychou19.pythonanywhere.com/api/reservations/${orderId}/`,
+                {
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                }
+            );
+
+            if (!res.ok) {
+                alert("Order not found");
+                return;
+            }
+
+            const order = await res.json();
+
+            document.getElementById("orderId").textContent = `#${order.id}`;
+            document.getElementById("tableName").textContent = order.table_name;
+            document.getElementById("orderDate").textContent = order.date;
+            document.getElementById("orderTime").textContent = order.time;
+            document.getElementById("totalPrice").textContent =
+                Number(order.total_price).toFixed(2);
+
+            const itemsDiv = document.getElementById("items");
+            itemsDiv.innerHTML = "";
+
+            order.items.forEach(item => {
+                const subtotal = (item.price * item.quantity).toFixed(2);
+
+                itemsDiv.innerHTML += `
+                    <div class="item">
+                        <div>${item.product_name} × ${item.quantity}</div>
+                        <div>$${subtotal}</div>
+                    </div>
+                `;
+            });
+
+        } catch (err) {
+            console.error(err);
+            alert("Failed to load receipt");
+        }
+    }
+
+    loadReceipt();
+a
+    function printInvoice() {
+        window.print();
+    }
+
+    function downloadPDF() {
+        window.print(); // user selects "Save as PDF"
+    }
+</script>
+
+</body>
+</html> -->

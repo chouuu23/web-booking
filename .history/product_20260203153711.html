@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Detail</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="detail-page">
+
+<!-- Top Bar -->
+<header class="detail-header">
+    <button class="back-btn" onclick="history.back()">←</button>
+    <h3>Detail</h3>
+    <span></span>
+</header>
+
+<!-- Product Image -->
+<section class="detail-image-wrapper">
+    <img id="detailImage" alt="Product Image">
+</section>
+
+<!-- Product Info -->
+<section class="detail-info">
+    <h1 id="detailName"></h1>
+
+    <div class="price-rating">
+        <span id="detailPrice"></span>
+        <div id="detailRating" class="rating"></div>
+    </div>
+
+    <p id="detailDesc" class="detail-desc"></p>
+
+    <!-- Quantity -->
+    <div class="qty-wrapper">
+        <span>Quantity</span>
+        <div class="quantity">
+            <button onclick="changeQty(-1)">−</button>
+            <span id="qty">1</span>
+            <button onclick="changeQty(1)">+</button>
+        </div>
+    </div>
+</section>
+
+<!-- Order Button -->
+<footer class="detail-footer">
+    <button class="order-now">Order Now</button>
+</footer>
+
+<script src="/static/js/product.js"></script>
+</body>
+</html>

@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABA Payment - MOJI FOOD</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366F1;
+            --primary-dark: #4F46E5;
+            --primary-light: #818CF8;
+            --secondary: #10B981;
+            --accent: #F59E0B;
+            --pink: #EC4899;
+            --purple: #8B5CF6;
+
+            --bg-main: #F9FAFB;
+            --bg-card: #FFFFFF;
+            --bg-soft: #F3F4F6;
+            --bg-purple-soft: #F5F3FF;
+            --bg-blue-soft: #EEF2FF;
+
+            --text-primary: #111827;
+            --text-secondary: #6B7280;
+            --text-light: #9CA3AF;
+
+            --border: #E5E7EB;
+            --border-light: #F3F4F6;
+
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+
+            --shadow-primary: 0 10px 40px -5px rgba(99, 102, 241, 0.4);
+            --shadow-success: 0 10px 40px -5px rgba(16, 185, 129, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Background Decoration */
+        .bg-decoration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .gradient-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.25;
+            animation: float 30s ease-in-out infinite;
+        }
+
+        .blob-1 {
+            width: 700px;
+            height: 700px;
+            background: linear-gradient(135deg, #818CF8, #C084FC);
+            top: -350px;
+            right: -200px;
+            animation-delay: 0s;
+        }
+
+        .blob-2 {
+            width: 600px;
+            height: 600px;
+            background: linear-gradient(135deg, #60A5FA, #34D399);
+            bottom: -250px;
+            left: -200px;
+            animation-delay: -10s;
+        }
+
+        .blob-3 {
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(135deg, #F472B6, #FB923C);
+            top: 50%;
+            left: 50%;
+            animation-delay: -20s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1) rotate(0deg);
+            }
+
+            33% {
+                transform: translate(50px, -50px) scale(1.15) rotate(120deg);
+            }
+
+            66% {
+                transform: translate(-30px, 40px) scale(0.85) rotate(240deg);
+            }
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        nav {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 24px 64px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+        }
+
+        .back-button:hover {
+            background: var(--bg-soft);
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateX(-6px);
+        }
+
+        .page-title {
+            font-family: 'Sora', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .logo h1 {
+            font-family: 'Sora', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 64px 64px 100px;
+        }
+
+        /* Two Column Layout */
+        .payment-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            align-items: start;
+        }
+
+        /* Left Column - QR & Amount */
+        .qr-column {
+            animation: slideInLeft 0.7s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        .qr-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+}
+
+.qr-code {
+    width: 260px;      /* ✅ main size */
+    height: 260px;
+    max-width: 100%;
+}
+
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+            border: 1px solid #FCD34D;
+            border-radius: 28px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #92400E;
+            margin-bottom: 32px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #F59E0B;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.3);
+            }
+        }
+
+        /* Amount Card */
+        .amount-card {
+            background: linear-gradient(135deg, var(--bg-purple-soft), var(--bg-blue-soft));
+            border-radius: 32px;
+            padding: 56px 48px;
+            border: 2px solid var(--border-light);
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .amount-card::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15), transparent);
+            border-radius: 50%;
+        }
+
+        .amount-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .amount-value {
+            font-family: 'Sora', sans-serif;
+            font-size: 96px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            position: relative;
+        }
+
+        /* QR Card */
+        .qr-card {
+            background: white;
+            border-radius: 32px;
+            padding: 48px;
+            box-shadow: var(--shadow-2xl);
+            border: 1px solid var(--border);
+            text-align: center;
+            position: relative;
+        }
+
+        .qr-container {
+            background: white;
+            border-radius: 28px;
+            padding: 40px;
+            display: inline-block;
+            box-shadow: var(--shadow-xl);
+            border: 2px solid var(--border-light);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            margin-bottom: 32px;
+        }
+
+        .qr-container::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            background: linear-gradient(135deg, var(--primary), var(--purple), var(--pink));
+            border-radius: 28px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: -1;
+        }
+
+        .qr-container:hover {
+            transform: translateY(-12px) scale(1.03);
+            box-shadow: var(--shadow-2xl), var(--shadow-primary);
+        }
+
+        .qr-container:hover::before {
+            opacity: 0.7;
+        }
+
+        .qr-code {
+            width: 380px;
+            height: 380px;
+            display: block;
+        }
+
+        .qr-info {
+            padding: 0 32px;
+        }
+
+        .qr-title {
+            font-family: 'Sora', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .qr-subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Right Column - Upload */
+        .upload-column {
+            animation: slideInRight 0.7s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .upload-card {
+            background: white;
+            border-radius: 32px;
+            padding: 48px;
+            box-shadow: var(--shadow-2xl);
+            border: 1px solid var(--border);
+            margin-bottom: 32px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 32px;
+        }
+
+        .section-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--purple));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .section-title {
+            font-family: 'Sora', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .upload-zone {
+            border: 3px dashed var(--border);
+            border-radius: 24px;
+            padding: 80px 48px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--bg-soft);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.12), transparent);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .upload-zone:hover::before {
+            width: 600px;
+            height: 600px;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary);
+            background: var(--bg-blue-soft);
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .upload-icon {
+            font-size: 72px;
+            margin-bottom: 24px;
+            display: inline-block;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .upload-zone:hover .upload-icon {
+            transform: scale(1.15) translateY(-8px);
+        }
+
+        .upload-text {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            font-size: 15px;
+            color: var(--text-secondary);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        /* File Preview */
+        .file-preview {
+            display: none;
+            margin-top: 24px;
+            padding: 24px;
+            background: var(--bg-blue-soft);
+            border-radius: 20px;
+            border: 2px solid var(--primary-light);
+            align-items: center;
+            gap: 20px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .file-preview.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .file-icon {
+            font-size: 40px;
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            font-size: 16px;
+        }
+
+        .file-size {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .remove-file {
+            background: white;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 24px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-file:hover {
+            background: #FEE2E2;
+            color: #DC2626;
+            border-color: #FCA5A5;
+            transform: rotate(90deg) scale(1.1);
+        }
+
+        /* Submit Button */
+        .submit-button {
+            width: 100%;
+            background: linear-gradient(135deg, var(--secondary), #059669);
+            color: white;
+            border: none;
+            padding: 24px;
+            border-radius: 18px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-success);
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .submit-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .submit-button:hover::before {
+            left: 100%;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 50px -5px rgba(16, 185, 129, 0.6);
+        }
+
+        .submit-button:active {
+            transform: translateY(-2px);
+        }
+
+        .submit-button:disabled {
+            background: var(--bg-soft);
+            color: var(--text-light);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .submit-button:disabled:hover {
+            transform: none;
+        }
+
+        /* Instructions */
+        .instructions-card {
+            background: linear-gradient(135deg, #ECFDF5, #D1FAE5);
+            border-radius: 28px;
+            padding: 40px;
+            border: 2px solid #A7F3D0;
+        }
+
+        .instructions-title {
+            font-family: 'Sora', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: #065F46;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .instruction-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 16px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .instruction-step:last-child {
+            margin-bottom: 0;
+        }
+
+        .instruction-step:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateX(8px);
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .step-text {
+            font-size: 15px;
+            color: #047857;
+            line-height: 1.6;
+            font-weight: 500;
+            padding-top: 4px;
+        }
+
+        /* Responsive - for smaller screens */
+        @media (max-width: 1200px) {
+            .payment-layout {
+                grid-template-columns: 1fr;
+                gap: 48px;
+            }
+
+            .container {
+                max-width: 900px;
+            }
+
+            .qr-code {
+                width: 320px;
+                height: 320px;
+            }
+
+            .amount-value {
+                font-size: 72px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 32px 24px 60px;
+            }
+
+            nav {
+                padding: 20px 24px;
+            }
+
+            .upload-card,
+            .qr-card {
+                padding: 32px 24px;
+            }
+
+            .amount-card {
+                padding: 40px 32px;
+            }
+
+            .amount-value {
+                font-size: 56px;
+            }
+
+            .qr-code {
+                width: 260px;
+                height: 260px;
+            }
+
+            .upload-zone {
+                padding: 48px 32px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Background Decoration -->
+    <div class="bg-decoration">
+        <div class="gradient-blob blob-1"></div>
+        <div class="gradient-blob blob-2"></div>
+        <div class="gradient-blob blob-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <nav>
+            <div class="nav-left">
+                <a href="#" class="back-button" onclick="history.back()">
+                    <span>←</span>
+                    <span>Back</span>
+                </a>
+                <div class="page-title">ABA Payment</div>
+            </div>
+            <div class="logo">
+                <h1>MOJI FOOD</h1>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <div class="payment-layout">
+            <!-- Left Column - QR & Amount -->
+            <div class="qr-column">
+                <div class="status-badge">
+                    <span class="status-dot"></span>
+                    <span>Awaiting Payment</span>
+                </div>
+
+                <!-- Amount Card -->
+                <div class="amount-card">
+                    <div class="amount-label">Total Amount</div>
+                    <div class="amount-value">$10.50</div>
+                </div>
+
+                <!-- QR Card -->
+                <div class="qr-card">
+                    <div class="qr-container">
+                        <svg class="qr-code" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <clipPath id="logoClip">
+                                    <rect x="120" y="120" width="40" height="40" rx="6" ry="6" />
+                                </clipPath>
+                            </defs>
+
+                            <image href="images/qr.jpg" x="120" y="120" width="40" height="40"
+                                clip-path="url(#logoClip)" preserveAspectRatio="xMidYMid slice" />
+
+                        </svg>
+                    </div>
+
+                    <div class="qr-info">
+                        <div class="qr-title">Scan with ABA Mobile</div>
+                        <div class="qr-subtitle">Open your ABA Mobile app and scan this QR code to complete your payment
+                            securely</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Upload -->
+            <div class="upload-column">
+                <div class="upload-card">
+                    <div class="section-header">
+                        <div class="section-icon">📸</div>
+                        <div class="section-title">Upload Payment Receipt</div>
+                    </div>
+
+                    <label for="receiptUpload" class="upload-zone">
+                        <div class="upload-icon">📤</div>
+                        <div class="upload-text">Drop your receipt here</div>
+                        <div class="upload-hint">or click to browse from your computer</div>
+                    </label>
+                    <input type="file" id="receiptUpload" accept="image/*,.pdf" onchange="handleFileUpload(event)">
+
+                    <div class="file-preview" id="filePreview">
+                        <div class="file-icon">✓</div>
+                        <div class="file-info">
+                            <div class="file-name" id="fileName"></div>
+                            <div class="file-size" id="fileSize"></div>
+                        </div>
+                        <button class="remove-file" onclick="removeFile()">×</button>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button class="submit-button" id="submitBtn" disabled onclick="completePayment()">
+                        ✓ Confirm Payment
+                    </button>
+                </div>
+
+                <!-- Instructions -->
+                <div class="instructions-card">
+                    <div class="instructions-title">
+                        <span>💡</span>
+                        <span>Payment Steps</span>
+                    </div>
+
+                    <div class="instruction-step">
+                        <div class="step-number">1</div>
+                        <div class="step-text">Open your ABA Mobile app on your phone</div>
+                    </div>
+                    <div class="instruction-step">
+                        <div class="step-number">2</div>
+                        <div class="step-text">Tap the scan icon and scan the QR code</div>
+                    </div>
+                    <div class="instruction-step">
+                        <div class="step-number">3</div>
+                        <div class="step-text">Verify the amount and complete payment</div>
+                    </div>
+                    <div class="instruction-step">
+                        <div class="step-number">4</div>
+                        <div class="step-text">Screenshot your receipt and upload it here</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let uploadedFile = null;
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                uploadedFile = file;
+
+                document.getElementById('filePreview').classList.add('active');
+                document.getElementById('fileName').textContent = file.name;
+                document.getElementById('fileSize').textContent = formatFileSize(file.size);
+
+                document.getElementById('submitBtn').disabled = false;
+            }
+        }
+
+        function removeFile() {
+            uploadedFile = null;
+            document.getElementById('filePreview').classList.remove('active');
+            document.getElementById('receiptUpload').value = '';
+            document.getElementById('submitBtn').disabled = true;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        function completePayment() {
+            if (!uploadedFile) {
+                alert('Please upload your payment receipt first.');
+                return;
+            }
+
+            alert('✅ Payment Completed Successfully!\n\nYour order has been confirmed.\nReceipt: ' + uploadedFile.name + '\n\nThank you for choosing MOJI FOOD!');
+        }
+
+        // Drag and drop
+        const uploadZone = document.querySelector('.upload-zone');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, () => {
+                uploadZone.style.borderColor = 'var(--primary)';
+                uploadZone.style.background = 'var(--bg-blue-soft)';
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, () => {
+                uploadZone.style.borderColor = 'var(--border)';
+                uploadZone.style.background = 'var(--bg-soft)';
+            }, false);
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            document.getElementById('receiptUpload').files = files;
+            handleFileUpload({ target: { files: files } });
+        }, false);
+    </script>
+</body>
+
+</html>

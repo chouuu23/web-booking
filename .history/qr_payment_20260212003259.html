@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receipt - MOJI FOOD</title>
+
+<style>
+body{
+    font-family: "Segoe UI", sans-serif;
+    background:#f4f6f9;
+    display:flex;
+    justify-content:center;
+    padding:20px;
+}
+.container{
+    width:100%;
+    max-width:420px;
+    background:white;
+    border-radius:16px;
+    padding:20px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.08);
+}
+h2{
+    text-align:center;
+    color:#e97a42;
+    margin-bottom:15px;
+}
+.section-title{
+    margin-top:15px;
+    font-weight:bold;
+    border-bottom:1px solid #eee;
+    padding-bottom:5px;
+}
+.item{
+    display:flex;
+    justify-content:space-between;
+    margin:6px 0;
+    font-size:14px;
+}
+.summary{
+    margin-top:10px;
+    border-top:1px solid #eee;
+    padding-top:10px;
+}
+.total{
+    font-weight:bold;
+    font-size:16px;
+}
+button{
+    width:100%;
+    padding:12px;
+    margin-top:20px;
+    border:none;
+    background:#e97a42;
+    color:white;
+    border-radius:10px;
+    cursor:pointer;
+}
+button:hover{
+    opacity:0.9;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>MOJI FOOD</h2>
+  <div id="content"></div>
+  <button onclick="goToPayment()">Proceed to Payment</button>
+</div>
+
+<script>
+
+/* ================= LOAD FINAL BOOKING ================= */
+const bookingData =
+    JSON.parse(sessionStorage.getItem("finalBooking"));
+
+if (!bookingData) {
+    alert("No booking found");
+    window.location.href = "cart.html";
+}
+
+/* ================= EXTRACT CART ================= */
+const cartItems = bookingData.cart || [];
+
+let subtotal = 0;
+let itemsHTML = "";
+
+cartItems.forEach(item => {
+    const qty = Number(item.quantity) || 1;
+    const price = Number(item.price) || 0;
+    subtotal += qty * price;
+
+    itemsHTML += `
+        <div class="item">
+            <span>${item.name} x${qty}</span>
+            <span>$${(price * qty).toFixed(2)}</span>
+        </div>
+    `;
+});
+
+const deliveryFee = 1.50;
+const total = subtotal + deliveryFee;
+
+/* ================= RENDER ================= */
+document.getElementById("content").innerHTML = `
+  <div class="section-title">Booking ID</div>
+  <div class="item">
+    <strong>#${bookingData.booking_id}</strong>
+  </div>
+
+  <div class="section-title">Food Items</div>
+  ${itemsHTML || "<div class='item'>No items selected</div>"}
+
+  <div class="summary">
+    <div class="item">
+      <span>Subtotal</span>
+      <span>$${subtotal.toFixed(2)}</span>
+    </div>
+    <div class="item">
+      <span>Delivery</span>
+      <span>$${deliveryFee.toFixed(2)}</span>
+    </div>
+    <div class="item total">
+      <span>Total</span>
+      <span>$${total.toFixed(2)}</span>
+    </div>
+  </div>
+`;
+
+/* ================= ROUTE TO QR ================= */
+function goToPayment(){
+    window.location.href = "qr_payment.html";
+}
+
+</script>
+
+</body>
+</html>

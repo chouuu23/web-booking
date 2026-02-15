@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Your Table - MOJI FOOD</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #fafafa;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        nav {
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 20px 40px;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        nav {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 48px;
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: #FF6B35;
+            margin-bottom: 4px;
+        }
+
+        .logo p {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 32px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #666;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #FF6B35;
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.4rem;
+            color: #333;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .icon-btn:hover {
+            color: #FF6B35;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #FF6B35;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 60px 40px 160px;
+        }
+
+        .page-header {
+            margin-bottom: 40px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            border-color: #ff7043;
+            color: #ff7043;
+        }
+
+        .page-title {
+            font-size: 42px;
+            font-weight: 700;
+            color: #2d2d2d;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 16px;
+            color: #666;
+        }
+
+        /* Booking Details Card */
+        .booking-details-card {
+            background: linear-gradient(135deg, #ff7043 0%, #ff8a65 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 48px;
+            box-shadow: 0 8px 24px rgba(255, 112, 67, 0.25);
+        }
+
+        .booking-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .booking-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .booking-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .booking-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-icon {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .info-label {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: white;
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: 48px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .section-icon {
+            width: 36px;
+            height: 36px;
+            background: #fff3f0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d2d2d;
+        }
+
+        /* Capacity Filters */
+        .capacity-filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .capacity-btn {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 16px 28px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d2d2d;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .capacity-btn:hover {
+            border-color: #ff7043;
+            background: #fff3f0;
+        }
+
+        .capacity-btn.active {
+            background: linear-gradient(135deg, #ff7043 0%, #ff8a65 100%);
+            color: white;
+            border-color: #ff7043;
+            box-shadow: 0 4px 12px rgba(255, 112, 67, 0.3);
+        }
+
+        /* Tables Grid */
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .table-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 16px;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .table-card:hover {
+            border-color: #ff7043;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        .table-card.selected {
+            border-color: #ff7043;
+            background: #fff3f0;
+            box-shadow: 0 8px 24px rgba(255, 112, 67, 0.2);
+        }
+
+        .table-card.unavailable {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .table-card.unavailable:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: #e0e0e0;
+        }
+
+        .table-icon-large {
+            width: 100px;
+            height: 100px;
+            background: #fef8f6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin: 0 auto 24px;
+            transition: all 0.3s;
+        }
+
+        .table-card.selected .table-icon-large {
+            background: linear-gradient(135deg, #ff7043 0%, #ff8a65 100%);
+        }
+
+        .table-card:hover .table-icon-large {
+            transform: scale(1.05);
+        }
+
+        .table-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d2d2d;
+            margin-bottom: 12px;
+        }
+
+        .table-capacity {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f5f5f5;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+        }
+
+        .table-card.selected .table-capacity {
+            background: rgba(255, 112, 67, 0.1);
+            color: #ff7043;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: #4caf50;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.unavailable {
+            background: #f44336;
+        }
+
+        .location-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #fff3f0;
+            color: #ff7043;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 12px;
+        }
+
+        /* Action Bar */
+        .action-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            padding: 24px 40px;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
+            z-index: 99;
+        }
+
+        .action-bar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .selection-info {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .selection-text {
+            font-size: 16px;
+            color: #666;
+        }
+
+        .selection-text strong {
+            color: #2d2d2d;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #666;
+            border: 2px solid #e0e0e0;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            border-color: #ff7043;
+            color: #ff7043;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff7043 0%, #ff8a65 100%);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(255, 112, 67, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 112, 67, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: #e0e0e0;
+            color: #999;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .tables-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            }
+
+            .booking-info-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 30px 20px;
+            }
+
+            .page-title {
+                font-size: 28px;
+            }
+
+            .booking-details-card {
+                padding: 24px;
+            }
+
+            .booking-info-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .tables-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-bar {
+                padding: 16px 20px;
+            }
+
+            .action-bar-content {
+                flex-direction: column;
+                gap: 16px;
+                align-items: stretch;
+            }
+
+            .selection-info {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <nav>
+        <div class="logo-section">
+            <div class="logo">
+                <h1>MOJI FOOD</h1>
+                <p>Delivery For Customer</p>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="/menu.html">Menu</a></li>
+                <li><a href="/search.html">Search</a></li>
+                <li><a href="/account.html">Account</a></li>
+            </ul>
+        </div>
+        <div class="nav-icons">
+            <button class="icon-btn" id="wishlistBtn">♥</button>
+            <button class="icon-btn" id="calendarBtn">📅</button>
+            <button class="icon-btn" id="cartBtn">
+                🛒
+                <span class="cart-count">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <button class="back-btn" onclick="history.back()">← Back</button>
+            <h1 class="page-title">Select Your Table</h1>
+            <p class="page-subtitle">Choose the perfect spot for your dining experience</p>
+        </div>
+
+        <!-- Booking Details Card -->
+        <div class="booking-details-card">
+            <div class="booking-header">
+                <div class="booking-icon">📋</div>
+                <h2 class="booking-title">Booking Details</h2>
+            </div>
+            <div class="booking-info-grid">
+                <div class="info-item">
+                    <div class="info-icon">👥</div>
+                    <div class="info-label">Guests</div>
+                    <div class="info-value" id="displayGuests">4</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon">📅</div>
+                    <div class="info-label">Date</div>
+                    <div class="info-value" id="displayDate">Tue, Feb 3</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon">🕐</div>
+                    <div class="info-label">Time</div>
+                    <div class="info-value" id="displayTime">13:30</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seating Capacity Section -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">🪑</div>
+                <h2 class="section-title">Select Seating Capacity</h2>
+            </div>
+            <div class="capacity-filters">
+                <button class="capacity-btn active" data-capacity="2" onclick="filterByCapacity(2)">
+                    <span>🪑</span>
+                    <span>2 Seats</span>
+                </button>
+                <button class="capacity-btn" data-capacity="3" onclick="filterByCapacity(3)">
+                    <span>🪑</span>
+                    <span>3 Seats</span>
+                </button>
+                <button class="capacity-btn" data-capacity="4" onclick="filterByCapacity(4)">
+                    <span>🪑</span>
+                    <span>4 Seats</span>
+                </button>
+                <button class="capacity-btn" data-capacity="5" onclick="filterByCapacity(5)">
+                    <span>🪑</span>
+                    <span>5 Seats</span>
+                </button>
+                <button class="capacity-btn" data-capacity="6" onclick="filterByCapacity(6)">
+                    <span>🪑</span>
+                    <span>6 Seats</span>
+                </button>
+                <button class="capacity-btn" data-capacity="0" onclick="filterByCapacity(0)">
+                    <span>All Tables</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tables Grid -->
+        <div class="section">
+            <div class="tables-grid" id="tablesGrid">
+                <!-- Tables will be generated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="action-bar">
+        <div class="action-bar-content">
+            <div class="selection-info">
+                <div class="selection-text">
+                    <strong id="selectedTableName">No table selected</strong>
+                </div>
+                <div class="selection-text" id="selectedTableInfo" style="display: none;">
+                    Capacity: <strong id="selectedCapacity">-</strong> • Location: <strong
+                        id="selectedLocation">-</strong>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button class="btn-secondary" onclick="history.back()">Cancel</button>
+                <button class="btn-primary" id="confirmBtn" disabled onclick="confirmTable()">
+                    Confirm & Continue
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <script>
+        // ================= LOAD BOOKING DATA =================
+        window.addEventListener("DOMContentLoaded", () => {
+            const bookingRaw = sessionStorage.getItem("finalBooking");
+
+            if (!bookingRaw) {
+                alert("Booking information missing. Please book again.");
+                window.location.href = "book_time.html";
+                return;
+            }
+
+            const data = JSON.parse(bookingRaw);
+
+            document.getElementById("displayGuests").textContent = data.guests;
+            document.getElementById("displayDate").textContent = data.dateText;
+            document.getElementById("displayTime").textContent = data.timeText;
+
+            renderTables(currentFilter);
+        });
+
+        // Sample table data
+        const tables = [
+            { id: 1, name: 'Table 1', capacity: 2, location: 'Window Side', available: true },
+            { id: 2, name: 'Table 2', capacity: 2, location: 'Main Hall', available: true },
+            { id: 3, name: 'Table 3', capacity: 4, location: 'Garden View', available: true },
+            { id: 4, name: 'Table 4', capacity: 4, location: 'Main Hall', available: false },
+            { id: 5, name: 'Table 5', capacity: 3, location: 'Window Side', available: true },
+            { id: 6, name: 'Table 6', capacity: 6, location: 'Private Room', available: true },
+            { id: 7, name: 'Table 7', capacity: 2, location: 'Bar Area', available: true },
+            { id: 8, name: 'Table 8', capacity: 4, location: 'Patio', available: true },
+            { id: 9, name: 'Table 9', capacity: 5, location: 'Main Hall', available: true },
+            { id: 10, name: 'Table 10', capacity: 6, location: 'Private Room', available: false },
+            { id: 11, name: 'Table 11', capacity: 2, location: 'Window Side', available: true },
+            { id: 12, name: 'Table 12', capacity: 4, location: 'Garden View', available: true },
+        ];
+
+        let selectedTable = null;
+        let currentFilter = 2;
+
+
+
+        function renderTables(capacity = 0) {
+            const grid = document.getElementById('tablesGrid');
+            const filteredTables = capacity === 0 ? tables : tables.filter(t => t.capacity === capacity);
+
+            if (filteredTables.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 80px 20px;">
+                        <div style="font-size: 64px; margin-bottom: 16px;">🪑</div>
+                        <div style="font-size: 18px; color: #666;">No tables available for this capacity</div>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filteredTables.map(table => `
+                <div class="table-card ${!table.available ? 'unavailable' : ''}" 
+                    data-table-id="${table.id}"
+                    onclick="selectTable(${table.id})">
+                    <span class="status-badge ${!table.available ? 'unavailable' : ''}">
+                        ${table.available ? 'Available' : 'Reserved'}
+                    </span>
+                    <div class="table-icon-large">🪑</div>
+                    <div class="table-name">${table.name}</div>
+                    <div class="table-capacity">
+                        <span>👥</span>
+                        <span>${table.capacity} seats</span>
+                    </div>
+                    <div class="location-tag">
+                        <span>📍</span>
+                        <span>${table.location}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterByCapacity(capacity) {
+            currentFilter = capacity;
+
+            // Update button states
+            document.querySelectorAll('.capacity-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (parseInt(btn.dataset.capacity) === capacity) {
+                    btn.classList.add('active');
+                }
+            });
+
+            renderTables(capacity);
+        }
+
+        function selectTable(tableId) {
+            const table = tables.find(t => t.id === tableId);
+
+            if (!table.available) {
+                alert('This table is not available. Please select another table.');
+                return;
+            }
+
+            // Update selection
+            selectedTable = table;
+
+            // Update UI
+            document.querySelectorAll('.table-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            document.querySelector(`[data-table-id="${tableId}"]`).classList.add('selected');
+
+            // Update action bar
+            document.getElementById('selectedTableName').textContent = table.name;
+            document.getElementById('selectedCapacity').textContent = table.capacity + ' seats';
+            document.getElementById('selectedLocation').textContent = table.location;
+            document.getElementById('selectedTableInfo').style.display = 'block';
+            document.getElementById('confirmBtn').disabled = false;
+        }
+
+        function confirmTable() {
+            if (!selectedTable) {
+                alert("Please select a table first.");
+                return;
+            }
+
+            const booking = JSON.parse(sessionStorage.getItem("finalBooking"));
+
+            if (!booking) {
+                alert("Booking data missing. Please start again.");
+                window.location.href = "book_time.html";
+                return;
+            }
+
+            // ✅ ADD TABLE INTO EXISTING BOOKING
+            booking.table = selectedTable;
+
+            sessionStorage.setItem("finalBooking", JSON.stringify(booking));
+
+            window.location.href = "user_info.html";
+        }
+
+    </script>
+</body>
+
+</html>

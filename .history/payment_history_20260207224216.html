@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment History - MOJI FOOD</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- MAIN STYLE -->
+    <link rel="stylesheet" href="static/css/style.css">
+
+    <!-- PAGE STYLE -->
+    <style>
+        body {
+            background: #f5f7fa;
+            font-family: Arial, sans-serif;
+        }
+
+        .page-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 16px;
+        }
+
+        .page-title {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #014163;
+        }
+
+        .history-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        thead {
+            background: #014163;
+            color: #fff;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: #f9fbfc;
+        }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .paid {
+            background: #e7f8ef;
+            color: #1f9254;
+        }
+
+        .pending {
+            background: #fff4e5;
+            color: #d97b00;
+        }
+
+        .failed {
+            background: #fde8e8;
+            color: #b42318;
+        }
+
+        .price {
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-container">
+    <div class="page-title">Payment History</div>
+
+    <div class="history-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Order ID</th>
+                    <th>Date</th>
+                    <th>Payment Method</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="paymentHistory">
+                <!-- JS will render data here -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+async function loadPayments() {
+    try {
+        const response = await fetch(
+            "https://lychou19.pythonanywhere.com/payments/",
+            {
+                headers: {
+                    "Content-Type": "application/json",
+                    // If using session auth, cookies are sent automatically
+                    // If using token auth:
+                    // "Authorization": "Bearer YOUR_TOKEN"
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Unauthorized or API error");
+        }
+
+        const payments = await response.json();
+        const table = document.getElementById("paymentHistory");
+        table.innerHTML = "";
+
+        payments.forEach((p, index) => {
+            const statusClass =
+                p.status === "Paid" ? "paid" :
+                p.status === "Pending" ? "pending" : "failed";
+
+            table.innerHTML += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${p.booking_display}</td>
+                    <td>${new Date(p.created_at).toLocaleDateString()}</td>
+                    <td>${p.method}</td>
+                    <td class="price">$${parseFloat(p.amount).toFixed(2)}</td>
+                    <td>
+                        <span class="status ${statusClass}">
+                            ${p.status}
+                        </span>
+                    </td>
+                </tr>
+            `;
+        });
+
+    } catch (error) {
+        console.error(error);
+        alert("Please login to view payment history.");
+    }
+}
+
+loadPayments();
+</script>
+
+
+</body>
+</html>

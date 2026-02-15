@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receipt - MOJI FOOD</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: "Segoe UI", sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f5f5f5;
+    display: flex;
+    justify-content: center;
+}
+
+/* ===== RECEIPT CARD ===== */
+.receipt-container {
+    width: 100%;
+    max-width: 420px;
+    background: #fff;
+    min-height: 100vh;
+}
+
+/* ===== HEADER ===== */
+.receipt-header {
+    text-align: center;
+    padding: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.receipt-header img {
+    width: 60px;
+}
+
+.receipt-header h1 {
+    margin: 8px 0 0;
+    color: #f58242;
+    font-weight: 800;
+}
+
+/* ===== DELIVERY ===== */
+.delivery-info {
+    padding: 16px 20px;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+.delivery-info strong {
+    display: block;
+    margin-top: 4px;
+}
+
+/* ===== ITEMS ===== */
+.items {
+    padding: 16px 20px;
+}
+
+.item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 15px;
+}
+
+.item span:last-child {
+    color: #555;
+}
+
+/* ===== TOTAL ===== */
+.summary {
+    padding: 16px 20px;
+    border-top: 1px solid #eee;
+    font-size: 15px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.summary-row.total {
+    font-weight: 700;
+    font-size: 16px;
+}
+
+/* ===== PAYMENT BUTTON ===== */
+.payment-wrapper {
+    padding: 20px;
+}
+
+.pay-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 30px;
+    border: none;
+    background: #f58242;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.pay-btn:hover {
+    background: #e06f2f;
+}
+</style>
+</head>
+
+<body>
+
+<div class="receipt-container">
+
+    <!-- HEADER -->
+    <div class="receipt-header">
+        <img src="https://img.icons8.com/emoji/96/cook-emoji.png" alt="MOJI FOOD">
+        <h1>MOJI FOOD</h1>
+    </div>
+
+    <!-- DELIVERY -->
+    <div class="delivery-info">
+        📍 Delivered to
+        <strong>AUB, Phnom Penh</strong>
+    </div>
+
+    <!-- ITEMS -->
+    <div class="items">
+        <div class="item">
+            <span>Spaghetti</span>
+            <span>$3.00</span>
+        </div>
+        <div class="item">
+            <span>Steak Meat</span>
+            <span>$5.00</span>
+        </div>
+        <div class="item">
+            <span>Sandwich</span>
+            <span>$2.50</span>
+        </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="summary">
+        <div class="summary-row">
+            <span>Subtotal</span>
+            <span>$10.00</span>
+        </div>
+        <div class="summary-row">
+            <span>Delivery fees</span>
+            <span>$1.50</span>
+        </div>
+        <div class="summary-row total">
+            <span>Total</span>
+            <span>$11.50</span>
+        </div>
+    </div>
+
+    <!-- PAYMENT -->
+    <div class="payment-wrapper">
+        <button class="pay-btn" onclick="goToPayment()">
+            Payment
+        </button>
+    </div>
+
+</div>
+
+<script>
+function goToPayment() {
+    window.location.href = "/payment.html"; // or qr-payment.html
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receipt - MOJI FOOD</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f4f6f9;
+  display: flex;
+  justify-content: center;
+}
+
+.page {
+  width: 100%;
+  max-width: 420px;
+  min-height: 100vh;
+  background: #f4f6f9;
+  padding-bottom: 30px;
+}
+
+.header {
+  background: #fff;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #eee;
+}
+
+.header img {
+  width: 44px;
+}
+
+.header h1 {
+  font-size: 18px;
+  margin: 0;
+  color: #ff6b35;
+  font-weight: 800;
+}
+
+.card {
+  background: #fff;
+  border-radius: 16px;
+  margin: 16px;
+  padding: 18px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+
+.delivery {
+  display: flex;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.delivery strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.item {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px dashed #eee;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.summary-row.total {
+  font-size: 17px;
+  font-weight: 700;
+  border-top: 1px solid #eee;
+  padding-top: 10px;
+}
+
+.btn {
+  width: calc(100% - 32px);
+  margin: 0 16px;
+  padding: 16px;
+  border-radius: 30px;
+  border: none;
+  background: linear-gradient(135deg, #ff6b35, #ff8c5a);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <img src="/images/LOGO.png" alt="MOJI FOOD">
+    <h1>MOJI FOOD</h1>
+  </div>
+
+  <!-- DELIVERY -->
+  <div class="card">
+    <div class="delivery">
+      📍
+      <div>
+        Delivered to
+        <strong id="deliveryAddress">Loading...</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- ITEMS -->
+  <div class="card" id="itemsCard"></div>
+
+  <!-- SUMMARY -->
+  <div class="card">
+    <div class="summary-row">
+      <span>Subtotal</span>
+      <span id="subtotal">$0.00</span>
+    </div>
+    <div class="summary-row">
+      <span>Delivery fee</span>
+      <span>$1.50</span>
+    </div>
+    <div class="summary-row total">
+      <span>Total</span>
+      <span id="total">$0.00</span>
+    </div>
+  </div>
+
+  <!-- ACTION -->
+  <button class="btn" onclick="goToPayment()">
+    Proceed to Payment
+  </button>
+
+</div>
+
+<script>
+/* ================= CONFIG ================= */
+const API_BASE = "https://lychou19.pythonanywhere.com/api";
+
+/* ================= DOM ================= */
+const deliveryAddress = document.getElementById("deliveryAddress");
+const itemsCard = document.getElementById("itemsCard");
+const subtotalEl = document.getElementById("subtotal");
+const totalEl = document.getElementById("total");
+
+/* ================= LOAD LOCATION ================= */
+async function loadLocation() {
+  const token = localStorage.getItem("access_token");
+  const locationId = localStorage.getItem("location_id");
+
+  if (!token || !locationId) {
+    deliveryAddress.innerText = "Not set";
+    return;
+  }
+
+  try {
+    const res = await fetch(
+      `${API_BASE}/locations/${locationId}/`,
+      { headers: { Authorization: "Bearer " + token } }
+    );
+    const data = await res.json();
+    deliveryAddress.innerText = data.detail_address || "Selected location";
+  } catch {
+    deliveryAddress.innerText = "Unknown location";
+  }
+}
+
+/* ================= LOAD CART ================= */
+function loadCart() {
+  const cart = JSON.parse(localStorage.getItem("cart")) || [];
+  let subtotal = 0;
+  itemsCard.innerHTML = "";
+
+  if (cart.length === 0) {
+    itemsCard.innerHTML = "<p>Your cart is empty</p>";
+    return;
+  }
+
+  cart.forEach(item => {
+    const price = item.price * item.qty;
+    subtotal += price;
+
+    itemsCard.innerHTML += `
+      <div class="item">
+        <span>${item.name} × ${item.qty}</span>
+        <span>$${price.toFixed(2)}</span>
+      </div>
+    `;
+  });
+
+  subtotalEl.innerText = "$" + subtotal.toFixed(2);
+  totalEl.innerText = "$" + (subtotal + 1.5).toFixed(2);
+}
+
+/* ================= GO TO PAYMENT ================= */
+
+async function goToPayment() {
+  const cart = JSON.parse(localStorage.getItem("cart")) || [];
+  const locationId = localStorage.getItem("location_id");
+  const token = localStorage.getItem("access_token");
+
+  if (!cart.length) {
+    alert("Cart is empty");
+    return;
+  }
+
+  if (!locationId) {
+    alert("Delivery location missing");
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/bookings/`, {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + token,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        location: locationId,
+        items: cart.map(i => ({
+          product: i.id,   // ⚠️ ensure this exists
+          quantity: i.qty
+        }))
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.text();
+      console.error("Booking error:", err);
+      alert(err);
+      return;
+    }
+
+    const booking = await res.json();
+
+    sessionStorage.setItem("finalBooking", JSON.stringify({
+      booking_id: booking.id,
+      cart
+    }));
+
+    window.location.href = "qr_payment.html";
+
+  } catch (err) {
+    console.error(err);
+    alert("Failed to create booking");
+  }
+}
+
+
+
+    const booking = await res.json();
+
+    // 2️⃣ STORE BOOKING DATA
+    sessionStorage.setItem("finalBooking", JSON.stringify({
+      booking_id: booking.id,
+      cart
+    }));
+
+    // 3️⃣ GO TO PAYMENT
+    window.location.href = "qr_payment.html";
+
+
+
+
+/* ================= INIT ================= */
+loadLocation();
+loadCart();
+</script>
+
+</body>
+</html>

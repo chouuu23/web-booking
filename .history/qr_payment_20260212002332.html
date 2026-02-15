@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ABA Payment - MOJI FOOD</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+    font-family:"Segoe UI",sans-serif;
+    background:#f5f5f5;
+}
+.container{
+    max-width:500px;
+    margin:40px auto;
+    padding:20px;
+}
+.card{
+    background:white;
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.1);
+}
+.amount{
+    text-align:center;
+    font-size:40px;
+    font-weight:bold;
+    color:#ff6b35;
+    margin-bottom:20px;
+}
+.qr-box{
+    text-align:center;
+    margin-bottom:25px;
+}
+.qr-box img{
+    width:220px;
+    height:220px;
+    border:3px solid #ff6b35;
+    border-radius:15px;
+}
+.upload-box{
+    border:2px dashed #ddd;
+    padding:20px;
+    text-align:center;
+    border-radius:15px;
+    margin-bottom:20px;
+    cursor:pointer;
+}
+.upload-box.has-file{
+    border-color:green;
+}
+.upload-box input{
+    display:none;
+}
+button{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    background:#ff6b35;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+button:disabled{
+    background:#ccc;
+}
+#successModal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.6);
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+.modal{
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    text-align:center;
+    width:90%;
+    max-width:400px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+
+    <h2 style="text-align:center;margin-bottom:10px;">
+      Complete Payment
+    </h2>
+
+    <div class="amount" id="totalAmount">$0.00</div>
+
+    <div class="qr-box">
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=ABA_PAYMENT" />
+    </div>
+
+    <div class="upload-box" onclick="document.getElementById('receiptInput').click()">
+        <p id="uploadText">Click to Upload Receipt</p>
+        <input type="file" id="receiptInput" accept="image/*">
+    </div>
+
+    <button id="payBtn" disabled onclick="completePayment()">
+        Confirm Payment
+    </button>
+
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div id="successModal">
+  <div class="modal">
+    <h2>Payment Successful ✓</h2>
+    <p id="successAmount"></p>
+    <br>
+    <button onclick="finish()">Continue</button>
+  </div>
+</div>
+
+<script>
+const API_BASE = "https://lychou19.pythonanywhere.com/api";
+
+let bookingData = null;
+let uploadedFile = null;
+let totalAmount = 0;
+let paymentId = null;
+
+function getToken(){
+    return localStorage.getItem("access") ||
+           localStorage.getItem("access_token");
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+
+    const raw = sessionStorage.getItem("finalBooking");
+
+    if(!raw){
+        alert("Booking not found");
+        window.location.href="cart.html";
+        return;
+    }
+
+    bookingData = JSON.parse(raw);
+
+    if(!bookingData.booking_id){
+        alert("Invalid booking");
+        window.location.href="cart.html";
+        return;
+    }
+
+    let subtotal = 0;
+    bookingData.cart.forEach(item=>{
+        subtotal += (Number(item.price)||0) *
+                    (Number(item.quantity)||1);
+    });
+
+    const deliveryFee = 1.50;
+    totalAmount = subtotal + deliveryFee;
+
+    document.getElementById("totalAmount").textContent =
+        "$"+totalAmount.toFixed(2);
+});
+
+/* FILE UPLOAD */
+document.getElementById("receiptInput")
+.addEventListener("change", e=>{
+    uploadedFile = e.target.files[0];
+    if(!uploadedFile) return;
+
+    document.querySelector(".upload-box")
+        .classList.add("has-file");
+
+    document.getElementById("uploadText")
+        .textContent="Receipt Uploaded ✓";
+
+    document.getElementById("payBtn").disabled=false;
+});
+
+/* COMPLETE PAYMENT */
+async function completePayment(){
+
+    const token = getToken();
+
+    if(!token){
+        alert("Login required");
+        window.location.href="login.html";
+        return;
+    }
+
+    if(!uploadedFile){
+        alert("Upload receipt first");
+        return;
+    }
+
+    const btn=document.getElementById("payBtn");
+    btn.disabled=true;
+
+    try{
+
+        /* CREATE PAYMENT */
+        const createRes = await fetch(
+            `${API_BASE}/payments/`,
+            {
+                method:"POST",
+                headers:{
+                    "Authorization":"Bearer "+token,
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify({
+                    booking:Number(bookingData.booking_id),
+                    method:"ABA",
+                    amount:Number(totalAmount)
+                })
+            }
+        );
+
+        const createData=await createRes.json();
+        if(!createRes.ok){
+            console.error(createData);
+            throw new Error("Payment creation failed");
+        }
+
+        paymentId=createData.id;
+
+        /* UPLOAD RECEIPT */
+        const formData=new FormData();
+        formData.append("receipt",uploadedFile);
+
+        const uploadRes=await fetch(
+            `${API_BASE}/payments/${paymentId}/upload-receipt/`,
+            {
+                method:"POST",
+                headers:{
+                    "Authorization":"Bearer "+token
+                },
+                body:formData
+            }
+        );
+
+        if(!uploadRes.ok){
+            throw new Error("Receipt upload failed");
+        }
+
+        /* CONFIRM PAYMENT */
+        const payRes=await fetch(
+            `${API_BASE}/payments/${paymentId}/pay/`,
+            {
+                method:"PATCH",
+                headers:{
+                    "Authorization":"Bearer "+token,
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify({
+                    transaction_id:"QR-"+Date.now()
+                })
+            }
+        );
+
+        if(!payRes.ok){
+            throw new Error("Payment confirmation failed");
+        }
+
+        document.getElementById("successAmount")
+            .textContent="$"+totalAmount.toFixed(2);
+
+        document.getElementById("successModal")
+            .style.display="flex";
+
+    }catch(err){
+        console.error(err);
+        alert("Payment failed. Try again.");
+        btn.disabled=false;
+    }
+}
+
+/* FINISH */
+function finish(){
+    sessionStorage.removeItem("finalBooking");
+    localStorage.removeItem("cart");
+    window.location.href="receipt.html";
+}
+</script>
+
+</body>
+</html>

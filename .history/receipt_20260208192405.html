@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receipt - MOJI FOOD</title>
+
+<style>
+body {
+  margin: 0;
+  background: #f4f6f9;
+  font-family: "Segoe UI", sans-serif;
+  display: flex;
+  justify-content: center;
+}
+.page {
+  width: 100%;
+  max-width: 420px;
+  min-height: 100vh;
+  padding-bottom: 30px;
+}
+.card {
+  background: #fff;
+  margin: 16px;
+  padding: 18px;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+.item {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+}
+.btn {
+  width: calc(100% - 32px);
+  margin: 16px;
+  padding: 16px;
+  border-radius: 30px;
+  border: none;
+  background: #ff6b35;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+  <div class="card">
+    📍 Delivered to<br>
+    <strong id="deliveryAddress">Loading...</strong>
+  </div>
+
+  <div class="card" id="itemsCard"></div>
+
+  <div class="card">
+    <div>Subtotal <span id="subtotal"></span></div>
+    <div>Delivery fee $1.50</div>
+    <strong>Total <span id="total"></span></strong>
+  </div>
+
+  <button class="btn" onclick="createBooking()">Proceed to Payment</button>
+
+</div>
+
+<script>
+const API = "https://lychou19.pythonanywhere.com/api";
+
+async function loadLocation() {
+  const token = localStorage.getItem("access_token");
+  const locationId = localStorage.getItem("location_id");
+
+  const res = await fetch(`${API}/locations/${locationId}/`, {
+    headers: { Authorization: "Bearer " + token }
+  });
+
+  const data = await res.json();
+  document.getElementById("deliveryAddress").innerText = data.detail_address;
+}
+
+function loadCart() {
+  const cart = JSON.parse(localStorage.getItem("cart")) || [];
+  let subtotal = 0;
+  const box = document.getElementById("itemsCard");
+  box.innerHTML = "";
+
+  cart.forEach(i => {
+    subtotal += i.price * i.qty;
+    box.innerHTML += `
+      <div class="item">
+        <span>${i.name} × ${i.qty}</span>
+        <span>$${(i.price * i.qty).toFixed(2)}</span>
+      </div>`;
+  });
+
+  document.getElementById("subtotal").innerText = `$${subtotal.toFixed(2)}`;
+  document.getElementById("total").innerText = `$${(subtotal + 1.5).toFixed(2)}`;
+}
+
+async function createBooking() {
+  const token = localStorage.getItem("access_token");
+  const cart = JSON.parse(localStorage.getItem("cart"));
+  const locationId = localStorage.getItem("location_id");
+
+  const res = await fetch(`${API}/bookings/`, {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + token,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      location: locationId,
+      items: cart.map(i => ({
+        product: i.id,
+        quantity: i.qty
+      }))
+    })
+  });
+
+  if (!res.ok) {
+    alert("Failed to create booking");
+    return;
+  }
+
+  const booking = await res.json();
+
+  sessionStorage.setItem("finalBooking", JSON.stringify({
+    booking_id: booking.id,
+    cart: cart
+  }));
+
+  window.location.href = "qr_payment.html";
+}
+
+loadLocation();
+loadCart();
+</script>
+
+</body>
+</html>

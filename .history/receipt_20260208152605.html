@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Receipt - MOJI FOOD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --primary: #FF6B35;
+    --primary-light: #FF8C5A;
+    --primary-dark: #E85A2B;
+    --bg: #FAF8F5;
+    --surface: #FFFFFF;
+    --text: #1A1614;
+    --text-muted: #706C68;
+    --border: #E8E4DF;
+    --success: #10B981;
+    --shadow: 0 8px 32px rgba(26, 22, 20, 0.06);
+    --shadow-lg: 0 16px 48px rgba(26, 22, 20, 0.12);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+.page {
+    max-width: 440px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--bg);
+    position: relative;
+}
+
+/* DECORATIVE BACKGROUND */
+.page::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    right: -20%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(255, 107, 53, 0.08) 0%, transparent 70%);
+    border-radius: 50%;
+    z-index: 0;
+    animation: float 20s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(-30px, 30px) rotate(5deg); }
+}
+
+/* HEADER */
+.header {
+    position: relative;
+    z-index: 10;
+    background: var(--surface);
+    padding: 24px 24px 20px;
+    border-bottom: 1px solid var(--border);
+    animation: slideDown 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.header-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.logo {
+    width: 52px;
+    height: 52px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 4px 16px rgba(255, 107, 53, 0.25);
+}
+
+.brand {
+    flex: 1;
+}
+
+.brand-name {
+    font-family: 'Instrument Serif', serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.5px;
+    margin-bottom: 2px;
+}
+
+.brand-tagline {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.status-badge {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    background: white;
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.8); }
+}
+
+.receipt-meta {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+}
+
+.meta-item {
+    font-size: 13px;
+}
+
+.meta-label {
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-bottom: 2px;
+}
+
+.meta-value {
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* CONTENT CONTAINER */
+.content {
+    position: relative;
+    z-index: 5;
+    padding: 20px 24px;
+}
+
+/* CARD */
+.card {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+.card:nth-child(1) { animation-delay: 0.1s; }
+.card:nth-child(2) { animation-delay: 0.2s; }
+.card:nth-child(3) { animation-delay: 0.3s; }
+.card:nth-child(4) { animation-delay: 0.4s; }
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* DELIVERY */
+.delivery-info {
+    display: flex;
+    gap: 14px;
+}
+
+.delivery-icon {
+    font-size: 28px;
+    line-height: 1;
+}
+
+.delivery-content {
+    flex: 1;
+}
+
+.delivery-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.delivery-address {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.4;
+}
+
+.delivery-time {
+    font-size: 13px;
+    color: var(--primary);
+    margin-top: 8px;
+    font-weight: 500;
+}
+
+/* ITEMS */
+.item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.3s ease;
+}
+
+.item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.item:hover {
+    background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.03), transparent);
+}
+
+.item-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+
+.item-icon {
+    font-size: 24px;
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(255, 140, 90, 0.1));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.item-details {
+    flex: 1;
+}
+
+.item-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+}
+
+.item-qty {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.item-price {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    font-family: 'Instrument Serif', serif;
+}
+
+/* SUMMARY */
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    font-size: 15px;
+}
+
+.summary-label {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.summary-value {
+    font-weight: 600;
+    color: var(--text);
+    font-family: 'Instrument Serif', serif;
+}
+
+.divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 8px 0;
+}
+
+.summary-total {
+    padding: 16px 0 0;
+    border-top: 2px solid var(--text);
+    margin-top: 8px;
+}
+
+.summary-total .summary-label {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.summary-total .summary-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* TIP SECTION */
+.tip-options {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.tip-btn {
+    padding: 12px 8px;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    font-family: 'Outfit', sans-serif;
+}
+
+.tip-btn:hover {
+    border-color: var(--primary);
+    background: rgba(255, 107, 53, 0.05);
+    transform: translateY(-2px);
+}
+
+.tip-btn.active {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: white;
+}
+
+/* PAYMENT BUTTON */
+.payment-section {
+    position: sticky;
+    bottom: 0;
+    padding: 20px 24px 24px;
+    background: linear-gradient(to top, var(--bg) 80%, transparent);
+    z-index: 10;
+    animation: fadeIn 0.8s ease 0.5s backwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.pay-btn {
+    width: 100%;
+    padding: 18px 32px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    border: none;
+    border-radius: 16px;
+    color: white;
+    font-size: 17px;
+    font-weight: 700;
+    font-family: 'Outfit', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 12px 32px rgba(255, 107, 53, 0.35);
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.pay-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.pay-btn:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.pay-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(255, 107, 53, 0.45);
+}
+
+.pay-btn:active {
+    transform: translateY(-2px);
+}
+
+.secondary-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.secondary-btn {
+    flex: 1;
+    padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Outfit', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.secondary-btn:hover {
+    background: var(--text);
+    color: var(--surface);
+    border-color: var(--text);
+}
+
+/* MOBILE RESPONSIVENESS */
+@media (max-width: 480px) {
+    .page {
+        max-width: 100%;
+    }
+    
+    .tip-options {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-top">
+            <div class="logo">🍜</div>
+            <div class="brand">
+                <div class="brand-name">MOJI FOOD</div>
+                <div class="brand-tagline">Delicious moments delivered</div>
+            </div>
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                Delivered
+            </div>
+        </div>
+        
+        <div class="receipt-meta">
+            <div class="meta-item">
+                <div class="meta-label">Order</div>
+                <div class="meta-value">#MF-2408</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Date</div>
+                <div class="meta-value">Feb 8, 2:45 PM</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+        <!-- DELIVERY INFO -->
+        <div class="card">
+            <div class="card-title">Delivery Details</div>
+            <div class="delivery-info">
+                <div class="delivery-icon">📍</div>
+                <div class="delivery-content">
+                    <div class="delivery-label">Delivered to</div>
+                    <div class="delivery-address">AUB, Phnom Penh</div>
+                    <div class="delivery-time">⏱ Delivered in 28 minutes</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ORDER ITEMS -->
+        <div class="card">
+            <div class="card-title">Your Order</div>
+            
+            <div class="item">
+                <div class="item-left">
+                    <div class="item-icon">🍝</div>
+                    <div class="item-details">
+                        <div class="item-name">Spaghetti</div>
+                        <div class="item-qty">Quantity: 1</div>
+                    </div>
+                </div>
+                <div class="item-price">$3.00</div>
+            </div>
+
+            <div class="item">
+                <div class="item-left">
+                    <div class="item-icon">🥩</div>
+                    <div class="item-details">
+                        <div class="item-name">Steak Meat</div>
+                        <div class="item-qty">Quantity: 1</div>
+                    </div>
+                </div>
+                <div class="item-price">$5.00</div>
+            </div>
+
+            <div class="item">
+                <div class="item-left">
+                    <div class="item-icon">🥪</div>
+                    <div class="item-details">
+                        <div class="item-name">Sandwich</div>
+                        <div class="item-qty">Quantity: 1</div>
+                    </div>
+                </div>
+                <div class="item-price">$2.50</div>
+            </div>
+        </div>
+
+        <!-- TIP SECTION -->
+        <div class="card">
+            <div class="card-title">Add a Tip (Optional)</div>
+            <div class="tip-options">
+                <button class="tip-btn" onclick="selectTip(this, 0.50)">$0.50</button>
+                <button class="tip-btn active" onclick="selectTip(this, 1.00)">$1.00</button>
+                <button class="tip-btn" onclick="selectTip(this, 1.50)">$1.50</button>
+                <button class="tip-btn" onclick="selectTip(this, 2.00)">$2.00</button>
+            </div>
+        </div>
+
+        <!-- SUMMARY -->
+        <div class="card">
+            <div class="card-title">Order Summary</div>
+            
+            <div class="summary-row">
+                <span class="summary-label">Subtotal</span>
+                <span class="summary-value">$10.50</span>
+            </div>
+            
+            <div class="summary-row">
+                <span class="summary-label">Delivery fee</span>
+                <span class="summary-value">$1.50</span>
+            </div>
+            
+            <div class="summary-row">
+                <span class="summary-label">Tip</span>
+                <span class="summary-value" id="tip-amount">$1.00</span>
+            </div>
+            
+            <div class="divider"></div>
+            
+            <div class="summary-row summary-total">
+                <span class="summary-label">Total</span>
+                <span class="summary-value" id="total-amount">$13.00</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAYMENT SECTION -->
+    <div class="payment-section">
+        <button class="pay-btn" onclick="goToPayment()">
+            Proceed to Payment
+        </button>
+        
+        <div class="secondary-actions">
+            <button class="secondary-btn" onclick="downloadReceipt()">
+                📥 Download
+            </button>
+            <button class="secondary-btn" onclick="shareReceipt()">
+                📤 Share
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentTip = 1.00;
+const subtotal = 10.50;
+const deliveryFee = 1.50;
+
+function selectTip(btn, amount) {
+    document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentTip = amount;
+    updateTotal();
+}
+
+function updateTotal() {
+    const total = subtotal + deliveryFee + currentTip;
+    document.getElementById('tip-amount').textContent = '$' + currentTip.toFixed(2);
+    document.getElementById('total-amount').textContent = '$' + total.toFixed(2);
+}
+
+function goToPayment() {
+    // Add ripple effect
+    const btn = event.target;
+    btn.style.transform = 'scale(0.95)';
+    setTimeout(() => {
+        btn.style.transform = 'scale(1)';
+        window.location.href = "/payment.html";
+    }, 200);
+}
+
+function downloadReceipt() {
+    alert('Receipt download started! (In production, this would generate a PDF)');
+}
+
+function shareReceipt() {
+    if (navigator.share) {
+        navigator.share({
+            title: 'MOJI FOOD Receipt',
+            text: 'Check out my order from MOJI FOOD!',
+            url: window.location.href
+        });
+    } else {
+        alert('Receipt link copied to clipboard! (In production)');
+    }
+}
+</script>
+
+</body>
+</html>

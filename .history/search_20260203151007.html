@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Search - Moji Food</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+        <div class="logo-section">
+            <div class="logo">
+                <h1>MOJI FOOD</h1>
+                <p>Delivery For Customer</p>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/menu.html">Menu</a></li>
+                <li><a href="#search">search</a></li>
+                <li><a href="/account.html">account</a></li>
+            </ul>
+        </div>
+        <div class="nav-icons">
+            <button class="icon-btn" id="wishlistBtn">
+                ♥
+            </button>
+            <button class="icon-btn" id="calendarBtn">
+                📅
+            </button>
+            <button class="icon-btn" id="cartBtn">
+                🛒
+                <span class="cart-count">0</span>
+            </button>
+        </div>
+    </nav>
+
+  <!-- SEARCH SECTION -->
+  <main class="container">
+    <section class="search-section">
+      <h1>Search Food</h1>
+      <div class="search-bar-container">
+        <input type="text" class="search-input" placeholder="Search for food, drinks, snacks...">
+        <button class="search-btn">Search</button>
+      </div>
+    </section>
+
+    <!-- FILTERS -->
+    <section class="filters-section">
+      <h3>Filter by Category</h3>
+      <div class="filters">
+        <button class="filter-btn active">All</button>
+        <button class="filter-btn">Food</button>
+        <button class="filter-btn">Drink</button>
+        <button class="filter-btn">Cake</button>
+        <button class="filter-btn">Snack</button>
+      </div>
+    </section>
+
+    <!-- SEARCH RESULTS -->
+    <section class="products-section">
+      <div class="section-header">
+        <h2>Search Results</h2>
+        <span class="results-count">12 items found</span>
+      </div>
+
+      <div class="products products-grid">
+        <div class="product">
+          <div class="product-image">
+            <img src="images/food1.jpg" alt="Chicken Fries">
+            <span class="badge">Popular</span>
+          </div>
+          <div class="product-info">
+            <h3>Chicken Fries</h3>
+            <p class="description">Crispy fried chicken with special sauce</p>
+            <p class="price">$10.00</p>
+            <button class="order-btn">Order Now</button>
+          </div>
+        </div>
+
+        <div class="product">
+          <div class="product-image">
+            <img src="images/food2.jpg" alt="Stack Meat">
+            <span class="badge">Popular</span>
+          </div>
+          <div class="product-info">
+            <h3>Stack Meat</h3>
+            <p class="description">Delicious stacked meat with vegetables</p>
+            <p class="price">$15.00</p>
+            <button class="order-btn">Order Now</button>
+          </div>
+        </div>
+
+        <div class="product">
+          <div class="product-image">
+            <img src="images/food1.jpg" alt="Grilled Chicken">
+          </div>
+          <div class="product-info">
+            <h3>Grilled Chicken</h3>
+            <p class="description">Tender grilled chicken breast</p>
+            <p class="price">$12.00</p>
+            <button class="order-btn">Order Now</button>
+          </div>
+        </div>
+
+        <div class="product">
+          <div class="product-image">
+            <img src="images/food2.jpg" alt="Beef Burger">
+            <span class="badge">New</span>
+          </div>
+          <div class="product-info">
+            <h3>Beef Burger</h3>
+            <p class="description">Juicy beef burger with cheese</p>
+            <p class="price">$13.00</p>
+            <button class="order-btn">Order Now</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+<footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>MOJI FOOD</h4>
+                <p>Delivering fresh and healthy food to your doorstep.</p>
+                <p>📞 000 123 456 789</p>
+                <p>📧 info@mojifood.com</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="/menu.html">Menu</a></li>
+                    <li><a href="/search.html">Search</a></li>
+                    <li><a href="/account.html">Account</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Customer Service</h4>
+                <ul>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Shipping Info</a></li>
+                    <li><a href="#">Returns</a></li>
+                    <li><a href="#">Track Order</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Follow Us</h4>
+                <ul>
+                    <li><a href="#">Facebook</a></li>
+                    <li><a href="#">Instagram</a></li>
+                    <li><a href="#">Twitter</a></li>
+                    <li><a href="#">YouTube</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 MOJI FOOD. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

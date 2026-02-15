@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Order History - MOJI FOOD</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Dark Theme */
+        body.dark-theme {
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        body.dark-theme nav {
+            background: #2d2d2d;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        body.dark-theme .logo h1 {
+            color: #ff9a4d;
+        }
+
+        body.dark-theme .nav-links a {
+            color: #e0e0e0;
+        }
+
+        body.dark-theme .icon-btn {
+            background: #3a3a3a;
+            border-color: #444;
+        }
+
+        body.dark-theme .icon-btn:hover {
+            background: #4a4a4a;
+            border-color: #FF6B35;
+        }
+
+        body.dark-theme .page-header {
+            background: linear-gradient(135deg, #2d2d2d 0%, #3a3a3a 100%);
+        }
+
+        body.dark-theme .order-card,
+        body.dark-theme .empty-state,
+        body.dark-theme .filter-card {
+            background: #2d2d2d;
+        }
+
+        body.dark-theme .order-id,
+        body.dark-theme .empty-state h2 {
+            color: #e0e0e0;
+        }
+
+        body.dark-theme .order-footer {
+            border-top-color: #444;
+        }
+
+        body.dark-theme .sidebar {
+            background: #2d2d2d;
+        }
+
+        body.dark-theme .sidebar-menu-item {
+            color: #e0e0e0;
+        }
+
+        body.dark-theme .sidebar-menu-item:hover {
+            background: #3a3a3a;
+        }
+
+        body.dark-theme .theme-btn {
+            background: #3a3a3a;
+            border-color: #444;
+            color: #e0e0e0;
+        }
+
+        /* ================= NAVBAR ================= */
+        nav {
+            background: white;
+            padding: 1rem 5%;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: #333;
+            padding: 0.5rem;
+            margin-right: 1rem;
+            transition: color 0.3s;
+        }
+
+        .menu-toggle:hover {
+            color: #FF6B35;
+        }
+
+        .logo h1 {
+            color: #FF6B35;
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #FF6B35;
+        }
+
+        .nav-icons {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            background: #fff;
+            border: 2px solid #f0f0f0;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 1.4rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .icon-btn:hover {
+            background: #fff5f2;
+            border-color: #FF6B35;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.2);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: linear-gradient(135deg, #FF6B35 0%, #ff8555 100%);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            min-width: 20px;
+            height: 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 6px;
+            border: 2px solid white;
+        }
+
+        .cart-count.empty {
+            display: none;
+        }
+
+        /* Sidebar */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 998;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -350px;
+            width: 350px;
+            height: 100%;
+            background: white;
+            box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+            transition: left 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-header {
+            padding: 2rem;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        .sidebar-logo {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1rem;
+        }
+
+        .sidebar-logo img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+        }
+
+        .sidebar-title {
+            color: #FF6B35;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .sidebar-subtitle {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .sidebar-menu {
+            padding: 8px 0;
+        }
+
+        .sidebar-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 22px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            color: #333;
+            border-radius: 12px;
+            margin: 6px 12px;
+            transition: all 0.25s ease;
+        }
+
+        .sidebar-menu-item i {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+            color: #ff6b35;
+        }
+
+        .sidebar-menu-item:hover {
+            background: #fff2ec;
+            color: #ff6b35;
+            transform: translateX(4px);
+        }
+
+        .sidebar-menu-item.active {
+            background: #ff6b35;
+            color: #fff;
+        }
+
+        .sidebar-menu-item.active i {
+            color: #fff;
+        }
+
+        .theme-section {
+            padding: 16px 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .theme-section h3 {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 12px;
+        }
+
+        .theme-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .theme-btn {
+            flex: 1;
+            padding: 10px 0;
+            border-radius: 12px;
+            border: 1px solid #e5e5e5;
+            background: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .theme-btn:hover {
+            background: #fff2ec;
+            border-color: #ff6b35;
+        }
+
+        .logout-section {
+            padding: 20px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 30px;
+            border: none;
+            background: #ff6b35;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .logout-btn:hover {
+            background: #e55a2b;
+            transform: translateY(-2px);
+        }
+
+        .app-version {
+            text-align: center;
+            padding: 1rem;
+            color: #999;
+            font-size: 0.85rem;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, #FF6B35 0%, #ff9a4d 100%);
+            border-radius: 20px;
+            padding: 3rem;
+            margin: 2rem 5%;
+            color: white;
+            box-shadow: 0 4px 20px rgba(255, 107, 53, 0.3);
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 5%;
+            min-height: 60vh;
+        }
+
+        /* Filter Section */
+        .filter-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .orders-count {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .orders-count span {
+            color: #FF6B35;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.7rem 1.3rem;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #666;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #FF6B35 0%, #ff9a4d 100%);
+            color: white;
+            border-color: #FF6B35;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        .filter-btn:hover {
+            border-color: #FF6B35;
+            color: #FF6B35;
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active:hover {
+            color: white;
+        }
+
+        /* Orders List */
+        .orders-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            animation: fadeInUp 0.6s ease-out 0.2s backwards;
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .order-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 5px;
+            background: linear-gradient(180deg, #FF6B35 0%, #ff9a4d 100%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .order-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .order-card:hover::before {
+            opacity: 1;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .order-id {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .order-status {
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-delivered,
+        .status-paid {
+            background: #e7f8ef;
+            color: #1f9254;
+        }
+
+        .status-pending,
+        .status-unpaid {
+            background: #fff4e5;
+            color: #d97b00;
+        }
+
+        .status-cancelled {
+            background: #fde8e8;
+            color: #b42318;
+        }
+
+        .order-items {
+            color: #666;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .order-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #f0f0f0;
+            padding-top: 1rem;
+        }
+
+        .order-date {
+            font-size: 0.95rem;
+            color: #999;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .order-total {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #FF6B35;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 5rem 2rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .empty-state-icon {
+            font-size: 6rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.6;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .empty-state h2 {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .browse-btn {
+            background: linear-gradient(135deg, #FF6B35 0%, #ff9a4d 100%);
+            color: white;
+            border: none;
+            padding: 1.2rem 3rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        .browse-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        /* Loading Spinner */
+        .loading {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f0f0f0;
+            border-top-color: #FF6B35;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .nav-links {
+                display: none;
+            }
+
+            .sidebar {
+                width: 300px;
+                left: -300px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1.5rem 4%;
+            }
+
+            nav {
+                padding: 1rem 4%;
+            }
+
+            .page-header {
+                padding: 2rem;
+                margin: 1.5rem 4%;
+            }
+
+            .page-header h1 {
+                font-size: 2rem;
+            }
+
+            .order-card {
+                padding: 1.2rem 1.5rem;
+            }
+
+            .order-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.8rem;
+            }
+
+            .filter-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filter-buttons {
+                width: 100%;
+            }
+
+            .filter-btn {
+                flex: 1;
+                min-width: calc(50% - 0.5rem);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .icon-btn {
+                width: 42px;
+                height: 42px;
+                font-size: 1.2rem;
+            }
+
+            .page-header h1 {
+                font-size: 1.6rem;
+            }
+
+            .order-footer {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <img src="https://img.icons8.com/emoji/96/000000/cook-emoji.png" alt="MOJI FOOD Logo">
+            </div>
+            <h2 class="sidebar-title">MOJI FOOD</h2>
+            <p class="sidebar-subtitle">Delivery For Customer</p>
+        </div>
+
+        <div class="sidebar-menu">
+            <a href="/account.html" class="sidebar-menu-item">
+                <i class="fa-regular fa-user"></i>
+                <span>Account</span>
+            </a>
+            <a href="/calendar.html" class="sidebar-menu-item active">
+                <i class="fa-regular fa-calendar"></i>
+                <span>Calendar</span>
+            </a>
+            <a href="https://t.me/Chou_moji" class="sidebar-menu-item">
+                <i class="fa-solid fa-phone"></i>
+                <span>Contact</span>
+            </a>
+            <a href="https://www.google.com/maps/place/ACLEDA+University+of+Business/@11.6290239,104.8492714,15z"
+                class="sidebar-menu-item">
+                <i class="fa-solid fa-location-dot"></i>
+                <span>Location</span>
+            </a>
+        </div>
+
+        <div class="theme-section">
+            <h3>Theme</h3>
+            <div class="theme-row">
+                <button onclick="setTheme('light')" class="theme-btn">☀️ <span>Light</span></button>
+                <button onclick="setTheme('dark')" class="theme-btn">🌙 <span>Dark</span></button>
+                <button onclick="setTheme('system')" class="theme-btn">⚙️ <span>System</span></button>
+            </div>
+        </div>
+
+        <div class="logout-section">
+            <button class="logout-btn" onclick="logout()">Logout <span>↗️</span></button>
+        </div>
+
+        <div class="app-version">
+            <p><strong>App Version:</strong> V 1.0.0</p>
+            <p>Developed by Team 5</p>
+        </div>
+    </div>
+
+    <nav>
+        <div class="logo-section">
+            <button class="menu-toggle" id="menuToggle">☰</button>
+            <div class="logo">
+                <h1>MOJI FOOD</h1>
+                <p>Delivery For Customer</p>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/menu.html">Menu</a></li>
+                <li><a href="/search.html">Search</a></li>
+                <li><a href="/account.html">Account</a></li>
+            </ul>
+        </div>
+        <div class="nav-icons">
+            <a href="/favorite.html" class="icon-btn">❤️<span class="cart-count" id="favCount">0</span></a>
+            <a href="/user_info.html" class="icon-btn">📅</a>
+            <a href="/cart.html" class="icon-btn">🛒<span class="cart-count" id="cartCount">0</span></a>
+        </div>
+    </nav>
+
+    <section class="page-header">
+        <h1>📋 Order History</h1>
+        <p>Track all your past orders and reservations</p>
+    </section>
+
+    <div class="container">
+        <div class="filter-card">
+            <div class="orders-count">
+                <span id="ordersCount">0</span> orders found
+            </div>
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterOrders('all')">All Orders</button>
+                <button class="filter-btn" onclick="filterOrders('paid')">Paid</button>
+                <button class="filter-btn" onclick="filterOrders('pending')">Pending</button>
+                <button class="filter-btn" onclick="filterOrders('cancelled')">Cancelled</button>
+            </div>
+        </div>
+
+        <div id="orders" class="orders-list">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 1rem; color: #999;">Loading orders...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+            sidebarOverlay.classList.toggle('active');
+        });
+
+        sidebarOverlay.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            sidebarOverlay.classList.remove('active');
+        });
+
+        function setTheme(theme) {
+            if (theme === 'dark') {
+                document.body.classList.add('dark-theme');
+                localStorage.setItem('theme', 'dark');
+            } else if (theme === 'light') {
+                document.body.classList.remove('dark-theme');
+                localStorage.setItem('theme', 'light');
+            } else if (theme === 'system') {
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (prefersDark) {
+                    document.body.classList.add('dark-theme');
+                } else {
+                    document.body.classList.remove('dark-theme');
+                }
+                localStorage.setItem('theme', 'system');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            setTheme(savedTheme);
+            loadOrders();
+            updateCartCount();
+            updateFavCount();
+        });
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.clear();
+                sessionStorage.clear();
+                window.location.href = '/login.html';
+            }
+        }
+
+        let allOrders = [];
+        let currentFilter = 'all';
+
+        async function loadOrders() {
+            const token = localStorage.getItem("access") || localStorage.getItem("access_token");
+
+            if (!token) {
+                alert("Please login first");
+                window.location.href = "login.html";
+                return;
+            }
+
+            try {
+                const res = await fetch("https://lychou19.pythonanywhere.com/api/reservations/", {
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                });
+
+                if (res.status === 401) {
+                    localStorage.clear();
+                    alert("Session expired. Please login again.");
+                    window.location.href = "login.html";
+                    return;
+                }
+
+                const raw = await res.json();
+                allOrders = Array.isArray(raw) ? raw : raw.results || [];
+
+                displayOrders();
+
+            } catch (err) {
+                console.error(err);
+                const container = document.getElementById("orders");
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⚠️</div>
+                        <h2>Failed to Load Orders</h2>
+                        <p>There was an error loading your order history. Please try again.</p>
+                        <button class="browse-btn" onclick="loadOrders()">Retry</button>
+                    </div>
+                `;
+            }
+        }
+
+        function filterOrders(filter) {
+            currentFilter = filter;
+
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            displayOrders();
+        }
+
+        function displayOrders() {
+            const container = document.getElementById("orders");
+            const ordersCountEl = document.getElementById("ordersCount");
+
+            let filtered = allOrders;
+
+            if (currentFilter !== 'all') {
+                filtered = allOrders.filter(order => {
+                    const status = (order.status || order.payment_status || "PENDING").toUpperCase();
+                    if (currentFilter === 'paid') return status === 'PAID' || status === 'DELIVERED';
+                    if (currentFilter === 'pending') return status === 'PENDING' || status === 'UNPAID';
+                    if (currentFilter === 'cancelled') return status === 'CANCELLED';
+                    return true;
+                });
+            }
+
+            ordersCountEl.textContent = filtered.length;
+            container.innerHTML = "";
+
+            if (!filtered.length) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📦</div>
+                        <h2>No Orders Yet</h2>
+                        <p>Start ordering delicious food today! 🍔🍕</p>
+                        <a href="/menu.html" class="browse-btn">Browse Menu</a>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(order => {
+                const status = (order.status || order.payment_status || "PENDING").toUpperCase();
+                const statusClass = status === "PAID" || status === "DELIVERED" ? "status-paid" :
+                    status === "PENDING" || status === "UNPAID" ? "status-pending" : "status-cancelled";
+
+                const total = Number(order.total ?? order.total_price ?? 0).toFixed(2);
+                const date = order.created_at ? new Date(order.created_at).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                }) : "-";
+
+                const card = document.createElement('div');
+                card.className = 'order-card';
+                card.onclick = () => goToOrder(order.id);
+
+                card.innerHTML = `
+                    <div class="order-header">
+                        <div class="order-id">Order #${order.id}</div>
+                        <div class="order-status ${statusClass}">${status}</div>
+                    </div>
+                    <div class="order-items">${order.items_summary || "Multiple items"}</div>
+                    <div class="order-footer">
+                        <div class="order-date">
+                            <i class="fa-regular fa-calendar"></i>
+                            ${date}
+                        </div>
+                        <div class="order-total">$${total}</div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function goToOrder(orderId) {
+            window.location.href = `order_detail.html?id=${orderId}`;
+        }
+
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const count = cart.reduce((total, item) => total + (item.quantity || 1), 0);
+            const cartCountEl = document.getElementById("cartCount");
+            if (cartCountEl) {
+                cartCountEl.textContent = count;
+                if (count === 0) cartCountEl.classList.add('empty');
+                else cartCountEl.classList.remove('empty');
+            }
+        }
+
+        function updateFavCount() {
+            const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+            const favCountEl = document.getElementById("favCount");
+            if (favCountEl) {
+                favCountEl.textContent = favorites.length;
+                if (favorites.length === 0) favCountEl.classList.add('empty');
+                else favCountEl.classList.remove('empty');
+            }
+        }
+
+        window.addEventListener('storage', () => {
+            updateCartCount();
+            updateFavCount();
+        });
+    </script>
+
+</body>
+
+</html>

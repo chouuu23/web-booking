@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - MojiFood</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --coral-primary: #ff7557;
+            --coral-dark: #ff6243;
+            --bg-light: #fef5f2;
+            --text-dark: #1a1a1a;
+            --text-gray: #6b7280;
+            --bg-white: #ffffff;
+            --green-light: #d1f4e0;
+            --blue-light: #dbeafe;
+            --purple-light: #e9d5ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: var(--bg-white);
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            flex-shrink: 0;
+        }
+
+        .back-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dark);
+            font-size: 22px;
+            transition: transform 0.2s ease;
+        }
+
+        .back-button:hover {
+            transform: translateX(-3px);
+        }
+
+        .header-title {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: var(--text-dark);
+            flex: 1;
+            text-align: center;
+            margin-right: 34px;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+            gap: 24px;
+            overflow: hidden;
+            justify-content: center;
+        }
+
+        .help-banner {
+            background: linear-gradient(135deg, var(--coral-primary) 0%, var(--coral-dark) 100%);
+            border-radius: 20px;
+            padding: 28px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 6px 20px rgba(255, 117, 87, 0.25);
+            flex-shrink: 0;
+        }
+
+        .help-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .help-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--bg-white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .help-icon svg {
+            width: 30px;
+            height: 30px;
+            stroke: var(--coral-primary);
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .help-text {
+            color: var(--bg-white);
+        }
+
+        .help-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .help-subtitle {
+            font-size: 1rem;
+            opacity: 0.95;
+        }
+
+        .availability {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 18px;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--bg-white);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .availability-dot {
+            width: 10px;
+            height: 10px;
+            background: #4ade80;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            flex-shrink: 0;
+        }
+
+        .contact-card {
+            background: var(--bg-white);
+            border-radius: 20px;
+            padding: 36px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--coral-primary);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .contact-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .contact-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+        }
+
+        .contact-card:active {
+            transform: translateY(-3px);
+        }
+
+        .contact-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .contact-card:hover .contact-icon {
+            transform: scale(1.1);
+        }
+
+        .contact-icon.phone {
+            background: var(--green-light);
+        }
+
+        .contact-icon.email {
+            background: var(--blue-light);
+        }
+
+        .contact-icon.telegram {
+            background: var(--purple-light);
+        }
+
+        .contact-icon svg {
+            width: 38px;
+            height: 38px;
+        }
+
+        .contact-label {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            text-align: center;
+        }
+
+        .contact-detail {
+            font-size: 0.95rem;
+            color: var(--text-gray);
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .response-time {
+            font-size: 0.8rem;
+            color: var(--coral-primary);
+            font-weight: 600;
+            padding: 6px 14px;
+            background: rgba(255, 117, 87, 0.1);
+            border-radius: 16px;
+            margin-top: 4px;
+        }
+
+        .footer-info {
+            display: flex;
+            gap: 20px;
+            padding: 20px 24px;
+            background: var(--bg-white);
+            border-radius: 16px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .info-item {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .info-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .info-icon svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--coral-primary);
+        }
+
+        .info-text {
+            flex: 1;
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            color: var(--text-gray);
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .info-value {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 16px;
+                gap: 16px;
+            }
+
+            .contact-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .contact-card {
+                flex-direction: row;
+                padding: 20px;
+                text-align: left;
+                gap: 16px;
+            }
+
+            .contact-icon {
+                width: 56px;
+                height: 56px;
+            }
+
+            .contact-icon svg {
+                width: 28px;
+                height: 28px;
+            }
+
+            .contact-info-text {
+                flex: 1;
+                text-align: left;
+            }
+
+            .contact-label {
+                text-align: left;
+                font-size: 1.05rem;
+            }
+
+            .contact-detail {
+                text-align: left;
+                font-size: 0.85rem;
+            }
+
+            .response-time {
+                display: inline-block;
+            }
+
+            .footer-info {
+                flex-direction: column;
+                gap: 12px;
+                padding: 16px;
+            }
+
+            .help-banner {
+                padding: 16px 20px;
+            }
+
+            .help-icon {
+                width: 48px;
+                height: 48px;
+            }
+
+            .help-icon svg {
+                width: 24px;
+                height: 24px;
+            }
+
+            .help-title {
+                font-size: 1.1rem;
+            }
+
+            .help-subtitle {
+                font-size: 0.85rem;
+            }
+
+            .availability {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+
+            .availability-dot {
+                width: 7px;
+                height: 7px;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .main-content {
+                padding: 20px;
+                gap: 20px;
+            }
+
+            .contact-grid {
+                gap: 16px;
+            }
+
+            .contact-card {
+                padding: 28px 20px;
+            }
+
+            .contact-icon {
+                width: 70px;
+                height: 70px;
+            }
+
+            .contact-icon svg {
+                width: 34px;
+                height: 34px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <button class="back-button" onclick="history.back()" aria-label="Go back">
+            ←
+        </button>
+        <h1 class="header-title">Contact Us</h1>
+    </header>
+
+    <main class="main-content">
+        <div class="help-banner">
+            <div class="help-content">
+                <div class="help-icon">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="help-text">
+                    <div class="help-title">We're Here to Help!</div>
+                    <div class="help-subtitle">Choose your preferred contact method</div>
+                </div>
+            </div>
+            <div class="availability">
+                <div class="availability-dot"></div>
+                <span>Available 24/7</span>
+            </div>
+        </div>
+
+        <div class="contact-grid">
+            <a href="tel:+85596976052" class="contact-card">
+                <div class="contact-icon phone">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="contact-info-text">
+                    <div class="contact-label">Phone Call</div>
+                    <div class="contact-detail">+855 966773567</div>
+                    <div class="response-time">⚡ Instant Response</div>
+                </div>
+            </a>
+
+            <a href="mailto:support@mojifood.com" class="contact-card">
+                <div class="contact-icon email">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="m22 6-10 7L2 6" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="contact-info-text">
+                    <div class="contact-label">Email Support</div>
+                    <div class="contact-detail">support@mojifood.com</div>
+                    <div class="response-time">📧 Within 2-4 Hours</div>
+                </div>
+            </a>
+
+            <a href="https://t.me/Chou_moji" class="contact-card">
+                <div class="contact-icon telegram">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" fill="#a855f7"/>
+                    </svg>
+                </div>
+                <div class="contact-info-text">
+                    <div class="contact-label">Telegram</div>
+                    <div class="contact-detail">Message us directly</div>
+                    <div class="response-time">💬 Within 10 Minutes</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="footer-info">
+            <div class="info-item">
+                <div class="info-icon">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="12" cy="12" r="10" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M12 6v6l4 2" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="info-text">
+                    <div class="info-label">BUSINESS HOURS</div>
+                    <div class="info-value">24/7 Support Available</div>
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-icon">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke-width="2"/>
+                        <circle cx="12" cy="9" r="2.5" stroke-width="2"/>
+                    </svg>
+                </div>
+                <div class="info-text">
+                    <div class="info-label">LOCATION</div>
+                    <div class="info-value">Phnom Penh, Cambodia</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Click animation for contact cards
+        document.querySelectorAll('.contact-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                this.style.transform = 'scale(0.96)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receipt - MOJI FOOD</title>
+
+<style>
+body{
+    font-family: "Segoe UI", sans-serif;
+    background:#f4f6f9;
+    display:flex;
+    justify-content:center;
+    padding:20px;
+}
+.container{
+    width:100%;
+    max-width:420px;
+    background:white;
+    border-radius:16px;
+    padding:20px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.08);
+}
+h2{
+    text-align:center;
+    color:#e97a42;
+    margin-bottom:15px;
+}
+.section-title{
+    margin-top:15px;
+    font-weight:bold;
+    border-bottom:1px solid #eee;
+    padding-bottom:5px;
+}
+.item{
+    display:flex;
+    justify-content:space-between;
+    margin:6px 0;
+}
+.summary{
+    margin-top:10px;
+    border-top:1px solid #eee;
+    padding-top:10px;
+}
+.total{
+    font-weight:bold;
+    font-size:16px;
+}
+button{
+    width:100%;
+    padding:12px;
+    margin-top:20px;
+    border:none;
+    background:#e97a42;
+    color:white;
+    border-radius:10px;
+    cursor:pointer;
+}
+button:hover{
+    opacity:0.9;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>MOJI FOOD</h2>
+
+  <div id="content"></div>
+
+  <button onclick="finish()">Back Home</button>
+</div>
+
+<script>
+
+/* ===== LOAD DATA ===== */
+const receiptData =
+    JSON.parse(sessionStorage.getItem("savedReceipt"));
+
+if (!receiptData) {
+    alert("No receipt data found");
+    window.location.href = "order-online.html";
+}
+
+const locationData = receiptData.location;
+const cartItems = receiptData.cart;
+
+let subtotal = 0;
+let itemsHTML = "";
+
+/* ===== FOOD ITEMS ===== */
+cartItems.forEach(item => {
+    const qty = Number(item.quantity) || 1;
+    const price = Number(item.price) || 0;
+    subtotal += qty * price;
+
+    itemsHTML += `
+        <div class="item">
+            <span>${item.name} x${qty}</span>
+            <span>$${(price * qty).toFixed(2)}</span>
+        </div>
+    `;
+});
+
+const deliveryFee = 1.50;
+const total = subtotal + deliveryFee;
+
+/* ===== DISPLAY CONTENT ===== */
+document.getElementById("content").innerHTML = `
+
+  <div class="section-title">Customer Info</div>
+
+  <div class="item">
+    <strong>Name:</strong>
+    <span>${locationData.name}</span>
+  </div>
+
+  <div class="item">
+    <strong>Phone:</strong>
+    <span>${locationData.phone}</span>
+  </div>
+
+  <div class="item">
+    <strong>Address:</strong>
+    <span>${locationData.detail_address}</span>
+  </div>
+
+  <div class="section-title">Food Items</div>
+
+  ${itemsHTML}
+
+  <div class="summary">
+    <div class="item">
+      <span>Subtotal</span>
+      <span>$${subtotal.toFixed(2)}</span>
+    </div>
+    <div class="item">
+      <span>Delivery</span>
+      <span>$${deliveryFee.toFixed(2)}</span>
+    </div>
+    <div class="item total">
+      <span>Total</span>
+      <span>$${total.toFixed(2)}</span>
+    </div>
+  </div>
+`;
+
+function finish(){
+    sessionStorage.removeItem("savedReceipt");
+    localStorage.removeItem("cart");
+    window.location.href="index.html";
+}
+
+</script>
+
+</body>
+</html>

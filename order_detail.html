@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Order Detail - MOJI FOOD</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #f5f7fa;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #FF6B35;
+            margin-bottom: 16px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 12px 18px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .btn-print {
+            background: #FF6B35;
+            color: white;
+        }
+
+        .btn-print:hover {
+            background: #e55a2b;
+        }
+
+        .btn-download {
+            background: #eee;
+            color: #333;
+        }
+
+        .btn-download:hover {
+            background: #ddd;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .label {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .value {
+            font-weight: 600;
+        }
+
+        .status {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .pending {
+            background: #fff4e5;
+            color: #d97b00;
+        }
+
+        .paid {
+            background: #e7f8ef;
+            color: #1f9254;
+        }
+
+        .items {
+            margin-top: 20px;
+            border-top: 1px solid #eee;
+            padding-top: 16px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .back-btn {
+            margin-top: 20px;
+            display: inline-block;
+            color: #FF6B35;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* ===== PRINT MODE ===== */
+        @media print {
+            body {
+                background: white;
+            }
+
+            .actions,
+            .back-btn {
+                display: none !important;
+            }
+
+            .container {
+                margin: 0;
+                padding: 0;
+            }
+
+            .card {
+                box-shadow: none;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>🧾 Order Detail</h1>
+
+        <!-- ✅ ACTION BUTTONS -->
+        <div class="actions">
+            <button class="btn btn-print" onclick="printReceipt()">
+                🖨️ Print Receipt
+            </button>
+
+            <button class="btn btn-download" onclick="downloadReceipt()">
+                📄 Download PDF
+            </button>
+        </div>
+
+        <div class="card" id="orderDetail">
+
+            <div class="row">
+                <span class="label">Order ID</span>
+                <span class="value" id="orderId"></span>
+            </div>
+
+            <div class="row">
+                <span class="label">Table</span>
+                <span class="value" id="orderTable"></span>
+            </div>
+
+            <div class="row">
+                <span class="label">Status</span>
+                <span class="status pending" id="orderStatus"></span>
+            </div>
+
+            <div class="row">
+                <span class="label">Date</span>
+                <span class="value" id="orderDate"></span>
+            </div>
+
+            <div class="row">
+                <span class="label">Total</span>
+                <span class="value" id="orderTotal"></span>
+            </div>
+
+            <div class="items">
+                <h3>Items</h3>
+                <div id="orderItems"></div>
+            </div>
+        </div>
+
+        <a href="account.html?tab=orders" class="back-btn">
+            ← Back to Order History
+        </a>
+    </div>
+
+    <script>
+        const token = localStorage.getItem("access_token");
+        const params = new URLSearchParams(window.location.search);
+        const orderId = params.get("id");
+
+        if (!token || !orderId) {
+            window.location.href = "login.html";
+        }
+
+        async function loadOrderDetail() {
+            try {
+                const res = await fetch(
+                    `https://lychou19.pythonanywhere.com/api/reservations/${orderId}/`,
+                    {
+                        headers: {
+                            "Authorization": "Bearer " + token
+                        }
+                    }
+                );
+
+                if (!res.ok) {
+                    document.getElementById("orderDetail").innerHTML = "Order not found";
+                    return;
+                }
+
+                const order = await res.json();
+
+                // ===== ORDER INFO =====
+                document.getElementById("orderId").textContent = `#${order.id}`;
+                document.getElementById("orderTable").textContent =
+                    order.table_name || "—";
+
+                const status =
+                    (order.status || order.payment_status || "PENDING").toUpperCase();
+
+                document.getElementById("orderStatus").textContent = status;
+
+                document.getElementById("orderDate").textContent =
+                    `${order.date} ${order.time}`;
+
+                document.getElementById("orderTotal").textContent =
+                    `$${Number(order.total_price).toFixed(2)}`;
+
+                // ===== ITEMS =====
+                const itemsContainer = document.getElementById("orderItems");
+                itemsContainer.innerHTML = "";
+
+                if (!order.items || order.items.length === 0) {
+                    itemsContainer.innerHTML = "<p>No items found</p>";
+                    return;
+                }
+
+                order.items.forEach(item => {
+                    const subtotal = (item.price * item.quantity).toFixed(2);
+
+                    itemsContainer.innerHTML += `
+                        <div class="item">
+                            <div>
+                                <strong>${item.product_name}</strong>
+                                <span> × ${item.quantity}</span>
+                            </div>
+                            <div>$${subtotal}</div>
+                        </div>
+                    `;
+                });
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById("orderDetail").innerHTML =
+                    "Failed to load order";
+            }
+        }
+
+        function printReceipt() {
+            window.print();
+        }
+
+        function downloadReceipt() {
+            // Browser → Print → Save as PDF
+            window.print();
+        }
+
+        loadOrderDetail();
+    </script>
+
+</body>
+
+</html>

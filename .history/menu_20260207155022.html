@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Menu - MOJI FOOD</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- MAIN STYLE -->
+    <link rel="stylesheet" href="static/css/style.css">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f8f9fa; }
+
+        /* ===== NAVBAR ===== */
+        nav {
+            background: #fff;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,.1);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .menu-toggle {
+            font-size: 22px;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .logo h1 { color: #ff6b35; font-size: 22px; }
+        .logo p { font-size: 12px; color: #777; }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 18px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .nav-icons a {
+            font-size: 18px;
+            margin-left: 14px;
+            text-decoration: none;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -320px;
+            width: 320px;
+            height: 100%;
+            background: #fff;
+            z-index: 999;
+            box-shadow: 2px 0 15px rgba(0,0,0,.2);
+            transition: left .3s;
+        }
+
+        .sidebar.active { left: 0; }
+
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.45);
+            z-index: 998;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .3s;
+        }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            padding: 25px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .sidebar-header img {
+            width: 60px;
+            border-radius: 50%;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 22px;
+            text-decoration: none;
+            color: #333;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .sidebar-menu a:hover {
+            background: #fff2ec;
+            color: #ff6b35;
+        }
+
+        .logout-btn {
+            width: 90%;
+            margin: 20px auto;
+            display: block;
+            padding: 12px;
+            border: none;
+            border-radius: 20px;
+            background: #ff6b35;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* ===== PAGE ===== */
+        .container { padding: 30px 5%; }
+
+        .categories {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .category {
+            padding: 10px 18px;
+            border-radius: 20px;
+            background: #fff;
+            cursor: pointer;
+            border: 1px solid #ddd;
+        }
+
+        .category.active {
+            background: #ff6b35;
+            color: #fff;
+            border-color: #ff6b35;
+        }
+
+        .search-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 12px 18px;
+            border-radius: 30px;
+            border: 1px solid #ddd;
+            margin-bottom: 30px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px,1fr));
+            gap: 20px;
+        }
+
+        .product {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,.1);
+        }
+
+        .product img {
+            width: 140px;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .price { color: #ff6b35; font-weight: bold; }
+
+        .order-btn {
+            margin-top: 10px;
+            padding: 10px 18px;
+            border-radius: 20px;
+            border: none;
+            background: #ff6b35;
+            color: #fff;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ===== SIDEBAR ===== -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <img src="https://img.icons8.com/emoji/96/000000/cook-emoji.png">
+        <h3>MOJI FOOD</h3>
+        <p>Delivery For Customer</p>
+    </div>
+
+    <div class="sidebar-menu">
+        <a href="/account.html"><i class="fa-regular fa-user"></i> Account</a>
+        <a href="/book_time.html"><i class="fa-regular fa-calendar"></i> Calendar</a>
+        <a href="/contact.html"><i class="fa-solid fa-phone"></i> Contact</a>
+        <a href="/location.html"><i class="fa-solid fa-location-dot"></i> Location</a>
+    </div>
+
+    <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<!-- ===== NAVBAR ===== -->
+<nav>
+    <div class="logo-section">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="logo">
+            <h1>MOJI FOOD</h1>
+            <p>Delivery For Customer</p>
+        </div>
+    </div>
+
+    <ul class="nav-links">
+        <li><a href="/index.html">Home</a></li>
+        <li><a href="/menu.html">Menu</a></li>
+        <li><a href="/search.html">Search</a></li>
+        <li><a href="/account.html">Account</a></li>
+    </ul>
+
+    <div class="nav-icons">
+        <a href="/favorite.html">❤️</a>
+        <a href="/cart.html">🛒</a>
+    </div>
+</nav>
+
+<!-- ===== CONTENT ===== -->
+<div class="container">
+
+    <div class="categories">
+        <div class="category active" data-cat="all">All</div>
+        <div class="category" data-cat="food">Food</div>
+        <div class="category" data-cat="drink">Drink</div>
+        <div class="category" data-cat="cake">Cake</div>
+        <div class="category" data-cat="snack">Snack</div>
+    </div>
+
+    <input type="text" id="searchInput" class="search-input" placeholder="Search menu...">
+
+    <div class="products-grid" id="productsGrid"></div>
+</div>
+
+<!-- ===== SCRIPT ===== -->
+<script>
+const API_URL = "https://lychou19.pythonanywhere.com/api/products/";
+let products = [];
+let currentCategory = "all";
+let searchQuery = "";
+
+document.getElementById("menuToggle").onclick = () => {
+    sidebar.classList.add("active");
+    sidebarOverlay.classList.add("active");
+};
+
+sidebarOverlay.onclick = () => {
+    sidebar.classList.remove("active");
+    sidebarOverlay.classList.remove("active");
+};
+
+fetch(API_URL)
+    .then(res => res.json())
+    .then(data => {
+        products = data;
+        render();
+    });
+
+document.querySelectorAll(".category").forEach(c => {
+    c.onclick = () => {
+        document.querySelectorAll(".category").forEach(x => x.classList.remove("active"));
+        c.classList.add("active");
+        currentCategory = c.dataset.cat;
+        render();
+    };
+});
+
+searchInput.oninput = e => {
+    searchQuery = e.target.value.toLowerCase();
+    render();
+};
+
+function render() {
+    productsGrid.innerHTML = "";
+    let filtered = products.filter(p =>
+        (currentCategory === "all" || p.category?.toLowerCase() === currentCategory) &&
+        p.name.toLowerCase().includes(searchQuery)
+    );
+
+    filtered.forEach(p => {
+        productsGrid.innerHTML += `
+            <div class="product">
+                <img src="https://lychou19.pythonanywhere.com${p.image}">
+                <h3>${p.name}</h3>
+                <p class="price">$${p.price}</p>
+                <button class="order-btn">Order Now</button>
+            </div>
+        `;
+    });
+}
+
+function logout() {
+    localStorage.clear();
+    window.location.href = "/login.html";
+}
+</script>
+
+</body>
+</html>

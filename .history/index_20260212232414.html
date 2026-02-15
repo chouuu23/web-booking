@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <title>MOJI FOOD - Delivery For Customer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Dark Theme */
+        body.dark-theme {
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        body.dark-theme nav {
+            background: #2d2d2d;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        body.dark-theme .hero {
+            background: linear-gradient(135deg, #2d2d2d 0%, #3a3a3a 100%);
+        }
+
+        body.dark-theme .category-card,
+        body.dark-theme .product-card {
+            background: #2d2d2d;
+            color: #e0e0e0;
+        }
+
+        body.dark-theme .product-name,
+        body.dark-theme .category-card h3,
+        body.dark-theme .section-title {
+            color: #e0e0e0;
+        }
+
+        body.dark-theme .filter-tab {
+            background: #2d2d2d;
+            color: #e0e0e0;
+            border-color: #444;
+        }
+
+        body.dark-theme .sidebar {
+            background: #2d2d2d;
+        }
+
+        body.dark-theme .sidebar-header {
+            border-bottom-color: #444;
+        }
+
+        body.dark-theme .sidebar-subtitle {
+            color: #aaa;
+        }
+
+        body.dark-theme .sidebar-menu-item {
+            color: #e0e0e0;
+        }
+
+        body.dark-theme .sidebar-menu-item:hover {
+            background: #3a3a3a;
+        }
+
+        body.dark-theme .theme-section {
+            border-top-color: #444;
+        }
+
+        body.dark-theme .theme-section h3 {
+            color: #aaa;
+        }
+
+        body.dark-theme .theme-btn {
+            background: #3a3a3a;
+            border-color: #444;
+            color: #e0e0e0;
+        }
+
+        body.dark-theme .theme-btn:hover {
+            background: #4a4a4a;
+        }
+
+        /* Sidebar Overlay */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 998;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -350px;
+            width: 350px;
+            height: 100%;
+            background: white;
+            box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+            transition: left 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-header {
+            padding: 2rem;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        .sidebar-logo {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1rem;
+        }
+
+        .sidebar-logo img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+        }
+
+        .sidebar-title {
+            color: #FF6B35;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-subtitle {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Sidebar Menu */
+        .sidebar-menu {
+            padding: 8px 0;
+        }
+
+        .sidebar-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 22px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            color: #333;
+            border-radius: 12px;
+            margin: 6px 12px;
+            transition: all 0.25s ease;
+        }
+
+        .sidebar-menu-item i {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+            color: #ff6b35;
+        }
+
+        .sidebar-menu-item:hover {
+            background: #fff2ec;
+            color: #ff6b35;
+            transform: translateX(4px);
+        }
+
+        .sidebar-menu-item.active {
+            background: #ff6b35;
+            color: #fff;
+        }
+
+        .sidebar-menu-item.active i {
+            color: #fff;
+        }
+
+        /* Theme Section */
+        .theme-section {
+            padding: 16px 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .theme-section h3 {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 12px;
+        }
+
+        .theme-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .theme-btn {
+            flex: 1;
+            padding: 10px 0;
+            border-radius: 12px;
+            border: 1px solid #e5e5e5;
+            background: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .theme-btn:hover {
+            background: #fff2ec;
+            border-color: #ff6b35;
+        }
+
+        .theme-btn span {
+            font-size: 13px;
+        }
+
+        /* Logout Section */
+        .logout-section {
+            padding: 20px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 18px;
+            border: none;
+            background: #ff6b35;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .logout-btn:hover {
+            background: #e55a2b;
+            box-shadow: 0 6px 18px rgba(255, 107, 53, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .app-version {
+            text-align: center;
+            padding: 1rem;
+            color: #999;
+            font-size: 0.85rem;
+        }
+
+        .app-version p {
+            margin: 0.25rem 0;
+        }
+
+        .app-version strong {
+            color: #666;
+        }
+
+        /* Menu Toggle Button */
+        .menu-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: #333;
+            padding: 0.5rem;
+            margin-right: 1rem;
+            transition: color 0.3s;
+        }
+
+        .menu-toggle:hover {
+            color: #FF6B35;
+        }
+
+        body.dark-theme .menu-toggle {
+            color: #e0e0e0;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #FF6B35 0%, #ff9a4d 100%);
+            padding: 4rem 5%;
+            margin: 2rem 5%;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 500px;
+            height: 500px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        .hero-content {
+            flex: 1;
+            z-index: 1;
+        }
+
+        .hero-badge {
+            background: #fff;
+            color: #FF6B35;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            display: inline-block;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .hero h2 {
+            color: #fff;
+            font-size: 3.5rem;
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+
+        .hero h3 {
+            color: #fff;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.95;
+        }
+
+        .hero p {
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .discount-badge {
+            background: rgba(255, 255, 255, 0.95);
+            color: #FF6B35;
+            padding: 1rem 1.5rem;
+            border-radius: 50%;
+            display: inline-block;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 1rem;
+            border: 3px solid #fff;
+        }
+
+        .hero-image {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1;
+        }
+
+        .hero-image img {
+            width: 400px;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 10px solid #fff;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .order-btn {
+            background: white;
+            color: #FF6B35;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .order-btn:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Categories */
+        .container {
+            padding: 3rem 5%;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #333;
+        }
+
+        .categories {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 4rem;
+            flex-wrap: wrap;
+        }
+
+        .category-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 150px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(255, 107, 53, 0.2);
+            border: 2px solid #FF6B35;
+        }
+
+        .category-icon {
+            font-size: 3rem;
+            color: #FF6B35;
+            margin-bottom: 1rem;
+        }
+
+        .category-card h3 {
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        /* Filter Tabs */
+        .filter-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 0.8rem 2rem;
+            border: 2px solid #e8e8e8;
+            background: white;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .filter-tab.active {
+            background: #FF6B35;
+            color: white;
+            border-color: #FF6B35;
+        }
+
+        .filter-tab:hover {
+            border-color: #FF6B35;
+            color: #FF6B35;
+        }
+
+        .filter-tab.active:hover {
+            color: white;
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-image {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            margin: 0 auto 1rem;
+            border-radius: 10px;
+        }
+
+        .product-placeholder {
+            width: 150px;
+            height: 150px;
+            background: #f0f0f0;
+            margin: 0 auto 1rem;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 3rem;
+        }
+
+        .product-name {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .product-price {
+            color: #FF6B35;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-discount {
+            color: #FF6B35;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .product-btn {
+            background: #FF6B35;
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .product-btn:hover {
+            background: #e55a2b;
+            transform: scale(1.05);
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            font-size: 1.2rem;
+            color: #666;
+        }
+
+        @media (max-width: 968px) {
+            .sidebar {
+                width: 300px;
+                left: -300px;
+            }
+
+            .hero {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .hero h2 {
+                font-size: 2.5rem;
+            }
+
+            .hero h3 {
+                font-size: 2rem;
+            }
+
+            .hero-image img {
+                width: 300px;
+                height: 300px;
+                margin-top: 2rem;
+            }
+
+            .categories {
+                gap: 1rem;
+            }
+
+            .category-card {
+                min-width: 120px;
+                padding: 1.5rem;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .hero h2 {
+                font-size: 2rem;
+            }
+
+            .hero h3 {
+                font-size: 1.5rem;
+            }
+
+            .hero-image img {
+                width: 250px;
+                height: 250px;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ===== SIDEBAR OVERLAY ===== -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ===== SIDEBAR ===== -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <img src="https://img.icons8.com/emoji/96/000000/cook-emoji.png" alt="MOJI FOOD Logo">
+            </div>
+
+        </div>
+
+        <div class="sidebar-menu">
+            <a href="/account.html" class="sidebar-menu-item">
+                <i class="fa-regular fa-user"></i>
+                <span>Account</span>
+            </a>
+
+            <a href="/book_time.html" class="sidebar-menu-item">
+                <i class="fa-regular fa-calendar"></i>
+                <span>Calendar</span>
+            </a>
+
+
+
+            <a href="/contact.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-phone"></i>
+                <span>Contact</span>
+            </a>
+
+            <a href="/location.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-location-dot"></i>
+                <span>Location</span>
+            </a>
+        </div>
+
+        <div class="theme-section">
+            <h3>Theme</h3>
+            <div class="theme-row">
+                <button onclick="setTheme('light')" class="theme-btn">
+                    ☀️ <span>Light</span>
+                </button>
+                <button onclick="setTheme('dark')" class="theme-btn">
+                    🌙 <span>Dark</span>
+                </button>
+                <button onclick="setTheme('system')" class="theme-btn">
+                    ⚙️ <span>System</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="logout-section">
+            <button class="logout-btn" onclick="logout()">
+                Logout <span class="logout-icon">↗️</span>
+            </button>
+        </div>
+
+        <div class="app-version">
+            <p><strong>App Version:</strong> V 1.0.0</p>
+            <p>Developed by Team 5</p>
+        </div>
+    </div>
+
+    <!-- ================= NAVBAR ================= -->
+    <nav>
+        <div class="logo-section">
+            <button class="menu-toggle" id="menuToggle">☰</button>
+            <div class="logo">
+                <h1>MOJI FOOD</h1>
+                <p>Delivery For Customer</p>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/index.html" class="active">Home</a></li>
+                <li><a href="/menu.html">Menu</a></li>
+                <li><a href="/search.html">Search</a></li>
+                <li><a href="/account.html">Account</a></li>
+            </ul>
+        </div>
+        <div class="nav-icons">
+            <a href="/favorite.html" class="icon-btn" style="text-decoration: none; display: inline-block;">
+                ❤️
+                <span class="cart-count">0</span>
+            </a>
+            <button class="icon-btn">
+                📅
+                <span id="bookingBadge" class="cart-count">0</span>
+            </button>
+
+            document.addEventListener("DOMContentLoaded", () => {
+    const badge = document.getElementById("bookingBadge");
+    if (!badge) return;
+
+    const count = Number(localStorage.getItem("booking_count")) || 0;
+    badge.textContent = count;
+});
+
+            <a href="/cart.html" class="icon-btn" style="text-decoration: none; display: inline-block;">
+                🛒
+                <span class="cart-count">0</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <span class="hero-badge">✨ Special Food Item</span>
+            <h2>Fresh & Healthy</h2>
+            <h3>VEGETABLE</h3>
+            <p>🍽️ Food Menu</p>
+            <p>📞 000 123 456 789</p>
+            <p>🌐 www.mojifood.com</p>
+            <div class="discount-badge">35% OFF</div>
+            <button class="order-btn" onclick="window.location.href='/menu.html'">ORDER NOW →</button>
+        </div>
+        <div class="hero-image">
+            <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&h=500&fit=crop" alt="Fresh Salad">
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <div class="container">
+        <h2 class="section-title">Browse Categories</h2>
+        <div class="categories">
+            <div class="category-card" onclick="window.location.href='/menu.html'">
+                <div class="category-icon">🍔</div>
+                <h3>Food</h3>
+            </div>
+            <div class="category-card" onclick="filterProducts('drink')">
+                <div class="category-icon">🥤</div>
+                <h3>Drink</h3>
+            </div>
+            <div class="category-card" onclick="filterProducts('cake')">
+                <div class="category-icon">🍰</div>
+                <h3>Cake</h3>
+            </div>
+            <div class="category-card" onclick="filterProducts('snack')">
+                <div class="category-icon">🍿</div>
+                <h3>Snack</h3>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+            <button class="filter-tab active" onclick="setActive(this); filterProducts('all')">All</button>
+            <button class="filter-tab" onclick="setActive(this); filterProducts('food')">Food</button>
+            <button class="filter-tab" onclick="setActive(this); filterProducts('snack')">Snack</button>
+            <button class="filter-tab" onclick="setActive(this); filterProducts('cake')">Cake</button>
+            <button class="filter-tab" onclick="setActive(this); filterProducts('drink')">Drink</button>
+        </div>
+
+        <!-- Best Selling Food -->
+        <h2 class="section-title">🔥 Best Selling Food</h2>
+        <div class="products-grid" id="productsGrid">
+            <div class="loading">Loading products...</div>
+        </div>
+    </div>
+
+    <!-- ================= FOOTER ================= -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>MOJI FOOD</h4>
+                <p>Delivering fresh and healthy food to your doorstep.</p>
+                <p>📞 000 123 456 789</p>
+                <p>📧 info@mojifood.com</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="/index.html">Home</a></li>
+                    <li><a href="/menu.html">Menu</a></li>
+                    <li><a href="/search.html">Search</a></li>
+                    <li><a href="/account.html">Account</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Customer Service</h4>
+                <ul>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Shipping Info</a></li>
+                    <li><a href="#">Returns</a></li>
+                    <li><a href="#">Track Order</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Follow Us</h4>
+                <ul>
+                    <li><a href="#">Facebook</a></li>
+                    <li><a href="#">Instagram</a></li>
+                    <li><a href="#">Twitter</a></li>
+                    <li><a href="#">YouTube</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 MOJI FOOD. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- ================= SIDEBAR SCRIPT ================= -->
+    <script>
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+            sidebarOverlay.classList.toggle('active');
+        });
+
+        sidebarOverlay.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            sidebarOverlay.classList.remove('active');
+        });
+
+        // Theme switching
+        function setTheme(theme) {
+            if (theme === 'dark') {
+                document.body.classList.add('dark-theme');
+                localStorage.setItem('theme', 'dark');
+            } else if (theme === 'light') {
+                document.body.classList.remove('dark-theme');
+                localStorage.setItem('theme', 'light');
+            } else if (theme === 'system') {
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (prefersDark) {
+                    document.body.classList.add('dark-theme');
+                } else {
+                    document.body.classList.remove('dark-theme');
+                }
+                localStorage.setItem('theme', 'system');
+            }
+        }
+
+        // Load saved theme on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            setTheme(savedTheme);
+        });
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.clear();
+                sessionStorage.clear();
+                window.location.href = '/login.html';
+            }
+        }
+
+        // Set active tab
+        function setActive(element) {
+            const tabs = document.querySelectorAll('.filter-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            element.classList.add('active');
+        }
+    </script>
+
+    <!-- ================= PRODUCTS SCRIPT ================= -->
+    <script>
+        /* ================= CONFIG ================= */
+        const API_URL = "https://lychou19.pythonanywhere.com/api/products/";
+
+        /* ================= STATE ================= */
+        let allProducts = [];
+        let currentFilter = "all";
+
+        /* ================= CATEGORY MAP ================= */
+        const CATEGORY_MAP = {
+            1: "food",
+            2: "snack",
+            3: "cake",
+            4: "drink"
+        };
+
+        /* ================= LOAD PRODUCTS ================= */
+        document.addEventListener("DOMContentLoaded", () => {
+            fetchProducts();
+        });
+
+        async function fetchProducts() {
+            try {
+                const res = await fetch(API_URL);
+                allProducts = await res.json();
+                renderProducts();
+            } catch (err) {
+                console.error("API Error:", err);
+                document.getElementById("productsGrid").innerHTML = `
+                    <p style="grid-column:1/-1;text-align:center;color:#666">
+                        Failed to load products. Please try again later.
+                    </p>
+                `;
+            }
+        }
+
+        /* ================= FILTER PRODUCTS ================= */
+        function filterProducts(category) {
+            currentFilter = category;
+            renderProducts();
+        }
+
+        /* ================= RENDER PRODUCTS ================= */
+        function renderProducts() {
+            const grid = document.getElementById("productsGrid");
+            grid.innerHTML = "";
+
+            let filtered = allProducts;
+
+            // CATEGORY FILTER
+            if (currentFilter !== "all") {
+                filtered = filtered.filter(p => {
+                    if (p.category_id && CATEGORY_MAP[p.category_id]) {
+                        return CATEGORY_MAP[p.category_id] === currentFilter;
+                    }
+                    if (typeof p.category === "number" && CATEGORY_MAP[p.category]) {
+                        return CATEGORY_MAP[p.category] === currentFilter;
+                    }
+                    if (typeof p.category === "object" && p.category?.categoryName) {
+                        return p.category.categoryName.toLowerCase() === currentFilter;
+                    }
+                    if (typeof p.category === "string") {
+                        return p.category.toLowerCase() === currentFilter;
+                    }
+                    return false;
+                });
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <p style="grid-column:1/-1;text-align:center;color:#666;padding:40px 20px;">
+                        <span style="font-size:48px;display:block;margin-bottom:10px;">🔍</span>
+                        <strong style="display:block;font-size:18px;margin-bottom:8px;">No products found</strong>
+                        <span style="font-size:14px;">Try selecting a different category</span>
+                    </p>
+                `;
+                return;
+            }
+
+            filtered.forEach(product => {
+                const card = createProductCard(product);
+                grid.appendChild(card);
+            });
+        }
+
+        /* ================= CREATE PRODUCT CARD ================= */
+        function createProductCard(product) {
+            const div = document.createElement("div");
+            div.className = "product-card";
+
+            const productId = product.productId || product.id;
+
+            const imageUrl = product.image && product.image.startsWith("http")
+                ? product.image
+                : `https://lychou19.pythonanywhere.com${product.image}`;
+
+            div.innerHTML = `
+                ${product.image
+                    ? `<img src="${imageUrl}" alt="${product.name}" class="product-image">`
+                    : `<div class="product-placeholder">🍽️</div>`
+                }
+                <div class="product-name">${product.name}</div>
+                <div class="product-price">$${Number(product.price).toFixed(2)}</div>
+                ${product.discount ? `<div class="product-discount">${product.discount}% OFF</div>` : ''}
+                <button class="product-btn" onclick="goToDetail(${productId})">
+                    Order Now
+                </button>
+            `;
+            return div;
+        }
+
+        /* ================= NAVIGATE TO DETAIL ================= */
+        function goToDetail(id) {
+            window.location.href = `product.html?id=${id}`;
+        }
+    </script>
+
+    <script>
+        async function saveReservation(paymentMethod) {
+            const token = localStorage.getItem("token"); // if using auth
+
+            const reservationData = {
+                payment_method: paymentMethod, // "pay_now" or "pay_at_shop"
+                status: "pending"
+            };
+
+            try {
+                const res = await fetch("https://lychou19.pythonanywhere.com/api/reservations/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(token && { "Authorization": `Bearer ${token}` })
+                    },
+                    body: JSON.stringify(reservationData)
+                });
+
+                if (!res.ok) {
+                    const err = await res.text();
+                    console.error(err);
+                    alert("Server error while saving reservation");
+                    return;
+                }
+
+                const data = await res.json();
+                console.log("Reservation saved:", data);
+
+                if (paymentMethod === "pay_now") {
+                    window.location.href = "/qr-payment.html";
+                } else {
+                    window.location.href = "/receipt.html";
+                }
+
+            } catch (error) {
+                console.error(error);
+                alert("Server error while saving reservation");
+            }
+        }
+    </script>
+
+
+</body>
+
+</html>

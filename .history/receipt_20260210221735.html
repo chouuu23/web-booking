@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MOJI FOOD - Checkout</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f4f6f9;
+  display: flex;
+  justify-content: center;
+}
+
+.container {
+  width: 100%;
+  max-width: 420px;
+  background: #f4f6f9;
+  padding-bottom: 30px;
+}
+
+/* Header */
+.header {
+  background: #fff;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header img {
+  width: 42px;
+}
+
+.header h1 {
+  font-size: 20px;
+  color: #ff6a2a;
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Card */
+.card {
+  background: #fff;
+  margin: 14px 16px;
+  padding: 16px;
+  border-radius: 16px;
+}
+
+/* Location */
+.location {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.location-icon {
+  font-size: 22px;
+}
+
+.location small {
+  color: #777;
+  font-size: 13px;
+}
+
+.location b {
+  display: block;
+  margin-top: 4px;
+  font-size: 16px;
+}
+
+/* Item Row */
+.item-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+/* Summary */
+.summary .row {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0;
+  font-size: 15px;
+}
+
+.summary .total {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #eee;
+  font-weight: 700;
+  font-size: 17px;
+}
+
+/* Button */
+.pay-btn {
+  margin: 24px 16px 0;
+  padding: 16px;
+  border-radius: 30px;
+  border: none;
+  width: calc(100% - 32px);
+  background: linear-gradient(135deg, #ff6a2a, #ff8c5a);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <img src="https://cdn-icons-png.flaticon.com/512/3075/3075977.png" alt="MOJI FOOD">
+    <h1>MOJI FOOD</h1>
+  </div>
+
+  <!-- Location -->
+  <div class="card location">
+    <div class="location-icon">📍</div>
+    <div>
+      <small>Delivered to</small>
+      <b id="deliveryAddress">-</b>
+    </div>
+  </div>
+
+  <!-- Items -->
+  <div class="card" id="itemsContainer"></div>
+
+  <!-- Summary -->
+  <div class="card summary">
+    <div class="row">
+      <span>Subtotal</span>
+      <span id="subtotal">$0.00</span>
+    </div>
+    <div class="row">
+      <span>Delivery fee</span>
+      <span id="deliveryFee">$0.00</span>
+    </div>
+    <div class="row total">
+      <span>Total</span>
+      <span id="total">$0.00</span>
+    </div>
+  </div>
+
+  <!-- Button -->
+  <button class="pay-btn" onclick="proceedPayment()">
+    Proceed to Payment
+  </button>
+
+</div>
+
+<script>
+/* ================= LOAD REAL DATA ================= */
+
+const order = JSON.parse(localStorage.getItem("finalOrder"));
+
+if (!order) {
+  alert("No order data found");
+  window.location.href = "cart.html";
+}
+
+/* Address */
+document.getElementById("deliveryAddress").textContent =
+  order.address || "Selected location";
+
+/* Items */
+const itemsContainer = document.getElementById("itemsContainer");
+itemsContainer.innerHTML = "";
+
+order.cart.forEach(item => {
+  const qty = item.quantity || 1;
+  const price = item.price * qty;
+
+  itemsContainer.innerHTML += `
+    <div class="item-row">
+      <span>${item.name} × ${qty}</span>
+      <span>$${price.toFixed(2)}</span>
+    </div>
+  `;
+});
+
+/* Summary */
+document.getElementById("subtotal").textContent =
+  "$" + order.subtotal.toFixed(2);
+
+document.getElementById("deliveryFee").textContent =
+  "$" + order.deliveryFee.toFixed(2);
+
+document.getElementById("total").textContent =
+  "$" + order.total.toFixed(2);
+
+/* Payment */
+function proceedPayment() {
+  const order = JSON.parse(localStorage.getItem("finalOrder"));
+
+  if (!order) {
+    alert("Order not found");
+    window.location.href = "cart.html";
+    return;
+  }
+
+  // mark step (optional)
+  order.step = "payment";
+  localStorage.setItem("finalOrder", JSON.stringify(order));
+
+  window.location.href = "payment.html"; // ABA page
+}
+
+</script>
+
+</body>
+</html>

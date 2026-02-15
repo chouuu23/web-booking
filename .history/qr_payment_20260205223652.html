@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ABA Payment - MOJI FOOD</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6fb;
+    margin: 0;
+}
+.container {
+    max-width: 1000px;
+    margin: 40px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+}
+h1 { margin-bottom: 10px; }
+.amount {
+    font-size: 40px;
+    font-weight: bold;
+    color: #4f46e5;
+}
+.qr-box {
+    margin: 30px 0;
+    text-align: center;
+}
+.upload-box {
+    border: 2px dashed #ccc;
+    padding: 40px;
+    text-align: center;
+    border-radius: 12px;
+    cursor: pointer;
+}
+.upload-box:hover {
+    border-color: #4f46e5;
+}
+button {
+    width: 100%;
+    padding: 16px;
+    margin-top: 20px;
+    background: #10b981;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+}
+button:disabled {
+    background: #ccc;
+}
+#successModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+.modal {
+    background: white;
+    padding: 40px;
+    border-radius: 12px;
+    text-align: center;
+    width: 90%;
+    max-width: 400px;
+}
+</style>
+</head>
+
+<body>
+    <script>
+const API_BASE = "https://lychou19.pythonanywhere.com/api";
+</script>
+
+
+<div class="container">
+    <h1>ABA Payment</h1>
+    <p>Please scan QR and upload receipt</p>
+
+    <div class="amount" id="totalAmount">$0.00</div>
+
+    <div class="qr-box">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=ABA_PAY"
+             alt="ABA QR">
+    </div>
+
+    <label class="upload-box">
+        Click to upload receipt
+        <input type="file" id="receiptInput" hidden>
+    </label>
+
+    <p id="fileName"></p>
+
+    <button id="payBtn" disabled onclick="completePayment()">Confirm Payment</button>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div id="successModal">
+    <div class="modal">
+        <h2>Payment Successful ✅</h2>
+        <p id="successAmount"></p>
+        <p id="successFile"></p>
+        <button onclick="finish()">Done</button>
+    </div>
+</div>
+
+<script>
+/* ================= CONFIG ================= */
+const API_BASE = "https://lychou19.pythonanywhere.com";
+let uploadedFile = null;
+let bookingData = null;
+let totalAmount = 0;
+
+/* ================= AUTH ================= */
+function getToken() {
+    return localStorage.getItem("access_token");
+}
+
+/* ================= LOAD BOOKING ================= */
+window.addEventListener("DOMContentLoaded", () => {
+    const raw = sessionStorage.getItem("finalBooking");
+    if (!raw) {
+        alert("Booking data not found");
+        window.location.href = "cart.html";
+        return;
+    }
+
+    bookingData = JSON.parse(raw);
+
+    const price = parseFloat(
+        bookingData.orderProduct.price.replace("$", "")
+    );
+    const qty = Number(bookingData.orderProduct.quantity);
+
+    totalAmount = price * qty;
+
+    document.getElementById("totalAmount").textContent =
+        `$${totalAmount.toFixed(2)}`;
+});
+
+/* ================= FILE UPLOAD ================= */
+document.getElementById("receiptInput").addEventListener("change", e => {
+    uploadedFile = e.target.files[0];
+    if (!uploadedFile) return;
+
+    document.getElementById("fileName").textContent = uploadedFile.name;
+    document.getElementById("payBtn").disabled = false;
+});
+
+/* ================= API CALLS ================= */
+async function createPayment() {
+    const res = await fetch(`${API_BASE}/accounts/payments/`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + getToken()
+        },
+        body: JSON.stringify({
+            booking: bookingData.booking_id,
+            amount: totalAmount,
+            method: "ABA Pay",
+            status: "PENDING"
+        })
+    });
+
+    if (!res.ok) throw new Error("Create payment failed");
+    return await res.json();
+}
+
+async function uploadReceipt(paymentId) {
+    const fd = new FormData();
+    fd.append("receipt", uploadedFile);
+
+    const res = await fetch(
+        `${API_BASE}/accounts/payments/${paymentId}/upload-receipt/`,
+        {
+            method: "POST",
+            headers: {
+                "Authorization": "Bearer " + getToken()
+            },
+            body: fd
+        }
+    );
+
+    if (!res.ok) throw new Error("Receipt upload failed");
+}
+
+async function confirmPayment(paymentId) {
+    const res = await fetch(
+        `${API_BASE}/accounts/payments/${paymentId}/pay/`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + getToken()
+            },
+            body: JSON.stringify({
+                transaction_id: "QR-" + Date.now()
+            })
+        }
+    );
+
+    if (!res.ok) throw new Error("Confirm payment failed");
+}
+
+/* ================= COMPLETE PAYMENT ================= */
+async function completePayment() {
+    if (!uploadedFile) {
+        alert("Upload receipt first");
+        return;
+    }
+
+    try {
+        const payment = await createPayment();
+        await uploadReceipt(payment.id);
+        await confirmPayment(payment.id);
+
+        document.getElementById("successAmount").textContent =
+            `$${totalAmount.toFixed(2)}`;
+        document.getElementById("successFile").textContent =
+            uploadedFile.name;
+
+        document.getElementById("successModal").style.display = "flex";
+
+    } catch (err) {
+        console.error(err);
+        alert("Payment failed");
+    }
+}
+
+/* ================= FINISH ================= */
+function finish() {
+    sessionStorage.removeItem("finalBooking");
+    sessionStorage.removeItem("cart");
+    window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Order Online - MOJI FOOD</title>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", sans-serif;
+  background: #f5f7fb;
+  color: #333;
+}
+
+/* CONTAINER */
+.order-container {
+  max-width: 900px;
+  margin: 30px auto;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  overflow: hidden;
+}
+
+/* HEADER */
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 22px;
+  border-bottom: 1px solid #eee;
+}
+
+.order-header h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.close-btn {
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* MAP */
+.map-wrapper { position: relative; }
+
+#map {
+  width: 100%;
+  height: 260px;
+}
+
+/* FORM */
+.form-section { padding: 22px; }
+
+.address-box {
+  background: #f1f3f7;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  margin-bottom: 18px;
+  line-height: 1.6;
+}
+
+.form-group { margin-bottom: 16px; }
+
+.form-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px;
+  font-size: 15px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+}
+
+/* BUTTON */
+.submit-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: #ff6b35;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.submit-btn:hover {
+  background: #e55a2b;
+}
+
+@media (max-width: 600px) {
+  .order-container {
+    margin: 0;
+    border-radius: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="order-container">
+
+  <!-- HEADER -->
+  <div class="order-header">
+    <h2>Order Online</h2>
+    <span class="close-btn" onclick="history.back()">✕</span>
+  </div>
+
+  <!-- MAP -->
+  <div class="map-wrapper">
+    <div id="map"></div>
+  </div>
+
+  <!-- FORM -->
+  <div class="form-section">
+
+    <div class="address-box" id="addressBox">
+      📍 Click or drag the pin to select delivery location
+    </div>
+
+    <div class="form-group">
+      <label>Name</label>
+      <input type="text" id="name" placeholder="Enter your name">
+    </div>
+
+    <div class="form-group">
+      <label>Phone</label>
+      <input type="tel" id="phone" placeholder="098xxxxxx">
+    </div>
+
+    <div class="form-group">
+      <label>Detail Address</label>
+      <input type="text" id="detailAddress" placeholder="Street / Area">
+    </div>
+
+    <!-- Hidden coordinates -->
+    <input type="hidden" id="lat">
+    <input type="hidden" id="lng">
+
+    <button class="submit-btn" onclick="submitOrder()">
+      Confirm Order
+    </button>
+
+  </div>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+/* ===== DEFAULT LOCATION ===== */
+let selectedLat = 11.5564;
+let selectedLng = 104.9282;
+
+/* ===== MAP INIT ===== */
+const map = L.map("map").setView([selectedLat, selectedLng], 13);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  attribution: "© OpenStreetMap contributors"
+}).addTo(map);
+
+/* MARKER */
+const marker = L.marker([selectedLat, selectedLng], { draggable: true }).addTo(map);
+
+function updateAddress(lat, lng) {
+  document.getElementById("addressBox").innerHTML = `
+    📍 Selected Location<br>
+    Lat: <strong>${lat.toFixed(6)}</strong><br>
+    Lng: <strong>${lng.toFixed(6)}</strong>
+  `;
+  document.getElementById("lat").value = lat;
+  document.getElementById("lng").value = lng;
+}
+
+marker.on("dragend", e => {
+  const p = e.target.getLatLng();
+  selectedLat = p.lat;
+  selectedLng = p.lng;
+  updateAddress(selectedLat, selectedLng);
+});
+
+map.on("click", e => {
+  selectedLat = e.latlng.lat;
+  selectedLng = e.latlng.lng;
+  marker.setLatLng(e.latlng);
+  updateAddress(selectedLat, selectedLng);
+});
+
+updateAddress(selectedLat, selectedLng);
+
+/* ===== SUBMIT REAL DATA ===== */
+async function submitOrder() {
+  const payload = {
+    name: document.getElementById("name").value,
+    phone: document.getElementById("phone").value,
+    latitude: document.getElementById("lat").value,
+    longitude: document.getElementById("lng").value,
+    detail_address: document.getElementById("detailAddress").value
+  };
+
+  if (!payload.name || !payload.phone || !payload.detail_address) {
+    alert("Please fill all fields");
+    return;
+  }
+
+  try {
+    const res = await fetch("https://lychou19.pythonanywhere.com/api/locations/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) throw new Error("Failed");
+
+    const data = await res.json();
+
+    // Save location id for receipt
+    localStorage.setItem("location_id", data.id);
+
+    window.location.href = "/receipt.html";
+
+  } catch (err) {
+    alert("Error saving location");
+    console.error(err);
+  }
+}
+</script>
+
+</body>
+</html>

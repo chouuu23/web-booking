@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Your Cart - MOJI FOOD</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <style>
+        body {
+            background: #f6f7fb;
+        }
+
+        .cart-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: #fff;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, .08);
+        }
+
+        .cart-summary {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, .1);
+        }
+
+        .checkout-btn {
+            margin-top: 20px;
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #ff6b35, #ff8656);
+            color: #fff;
+            border: none;
+            border-radius: 40px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        /* ===== MODAL OVERLAY ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            display: none;
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 999;
+        }
+
+        /* ===== MODAL SHEET ===== */
+        .modal-sheet {
+            width: 100%;
+            max-width: 420px;
+            background: #fff;
+            border-radius: 24px 24px 0 0;
+            padding: 20px;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .modal-option {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid #eee;
+            margin-bottom: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .modal-option:hover {
+            background: #f9f9f9;
+        }
+
+        .modal-option span {
+            font-size: 24px;
+        }
+
+        .modal-option div {
+            flex: 1;
+        }
+
+        .modal-option h4 {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .modal-option p {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .cancel-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            background: #f1f1f1;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="cart-container">
+        <h1>🛒 Your Cart</h1>
+
+        <div id="cartItems"></div>
+
+        <div class="cart-summary">
+            <h2>Total: $<span id="totalPrice">0</span></h2>
+            <button class="checkout-btn" onclick="openModal()">
+                Proceed to Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== MODAL ===== -->
+    <div class="modal-overlay" id="checkoutModal">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h2>How would you like to continue?</h2>
+            </div>
+
+            <div class="modal-option" onclick="goOrderOnline()">
+                <span>🛒</span>
+                <div>
+                    <h4>Order Online</h4>
+                    <p>Pay now & receive your order</p>
+                </div>
+            </div>
+
+            <div class="modal-option" onclick="goBooking()">
+                <span>📅</span>
+                <div>
+                    <h4>Booking</h4>
+                    <p>Reserve a table & time</p>
+                </div>
+            </div>
+
+            <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- CART LOGIC -->
+    <script src="/static/js/cart.js"></script>
+
+    <!-- MODAL LOGIC -->
+    <script>
+        const modal = document.getElementById("checkoutModal");
+
+        function openModal() {
+            modal.style.display = "flex";
+        }
+
+        function closeModal() {
+            modal.style.display = "none";
+        }
+
+        function goOrderOnline() {
+            window.location.href = "checkout.html";
+        }
+
+        function goBooking() {
+            window.location.href = "book_time.html";
+        }
+    </script>
+
+</body>
+
+</html>

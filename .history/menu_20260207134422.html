@@ -1,0 +1,76 @@
+<script>
+const API_URL = "https://lychou19.pythonanywhere.com/api/products/";
+
+let allProducts = [];
+let currentCategory = "all";
+
+/* ================= LOAD PRODUCTS ================= */
+document.addEventListener("DOMContentLoaded", () => {
+    fetchProducts();
+});
+
+/* ================= FETCH ================= */
+async function fetchProducts() {
+    try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        allProducts = data;
+        renderProducts();
+    } catch (err) {
+        console.error("Failed to load products", err);
+    }
+}
+
+/* ================= RENDER ================= */
+function renderProducts() {
+    const grid = document.getElementById("productsGrid");
+    grid.innerHTML = "";
+
+    const filtered =
+        currentCategory === "all"
+            ? allProducts
+            : allProducts.filter(p => p.category === currentCategory);
+
+    filtered.forEach(product => {
+        grid.appendChild(createProductCard(product));
+    });
+}
+
+/* ================= CARD ================= */
+function createProductCard(product) {
+    const div = document.createElement("div");
+    div.className = "product";
+
+    div.innerHTML = `
+        <div class="product-image">
+            <img src="${product.image}" alt="${product.name}">
+            ${product.isPopular ? `<span class="badge">Popular</span>` : ""}
+        </div>
+        <div class="product-info">
+            <h3>${product.name}</h3>
+            <p class="price">$${Number(product.price).toFixed(2)}</p>
+            <button class="order-btn" onclick="goToDetail(${product.productId})">
+                Order Now
+            </button>
+        </div>
+    `;
+
+    return div;
+}
+
+/* ================= NAVIGATION ================= */
+function goToDetail(id) {
+    window.location.href = `product.html?id=${id}`;
+}
+
+/* ================= CATEGORY FILTER ================= */
+document.querySelectorAll(".category").forEach(cat => {
+    cat.addEventListener("click", () => {
+        document.querySelectorAll(".category").forEach(c => c.classList.remove("active"));
+        cat.classList.add("active");
+
+        currentCategory = cat.innerText.toLowerCase();
+        renderProducts();
+    });
+});
+</script>

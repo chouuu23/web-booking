@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ABA Payment - MOJI FOOD</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 500px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+}
+
+.header {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    color: white;
+    padding: 30px;
+    text-align: center;
+}
+
+.header h1 {
+    font-size: 24px;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.header p {
+    opacity: 0.9;
+    font-size: 14px;
+}
+
+.content {
+    padding: 30px;
+}
+
+.amount-section {
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 20px;
+    background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 100%);
+    border-radius: 16px;
+}
+
+.amount-label {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+}
+
+.amount {
+    font-size: 48px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.qr-section {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.qr-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 16px;
+}
+
+.qr-box {
+    display: inline-block;
+    padding: 20px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    border: 3px solid #e0e7ff;
+}
+
+.qr-box img {
+    display: block;
+    border-radius: 8px;
+}
+
+.upload-section {
+    margin-bottom: 24px;
+}
+
+.upload-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 12px;
+    display: block;
+}
+
+.upload-box {
+    border: 3px dashed #cbd5e1;
+    padding: 30px;
+    border-radius: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: #f8fafc;
+    position: relative;
+}
+
+.upload-box:hover {
+    border-color: #4f46e5;
+    background: #eef2ff;
+    transform: translateY(-2px);
+}
+
+.upload-box.has-file {
+    border-color: #10b981;
+    background: #f0fdf4;
+    padding: 0;
+}
+
+.upload-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+    color: #94a3b8;
+}
+
+.upload-text {
+    color: #64748b;
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.upload-hint {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.receipt-preview {
+    width: 100%;
+    max-height: 400px;
+    object-fit: contain;
+    border-radius: 16px;
+    display: none;
+}
+
+.receipt-preview.show {
+    display: block;
+}
+
+.file-info {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: #f1f5f9;
+    border-radius: 8px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+}
+
+.file-info.show {
+    display: flex;
+}
+
+.file-icon {
+    font-size: 24px;
+}
+
+.file-details {
+    flex: 1;
+    text-align: left;
+}
+
+.file-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 4px;
+    word-break: break-all;
+}
+
+.file-size {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.remove-btn {
+    background: #ef4444;
+    color: white;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.remove-btn:hover {
+    background: #dc2626;
+    transform: scale(1.1);
+}
+
+.pay-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.pay-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+}
+
+.pay-btn:disabled {
+    background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%);
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.pay-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+/* SUCCESS MODAL */
+#successModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+#successModal.show {
+    display: flex;
+}
+
+.modal {
+    background: white;
+    padding: 40px;
+    border-radius: 24px;
+    text-align: center;
+    max-width: 400px;
+    width: 100%;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.success-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 48px;
+    color: white;
+    animation: successPop 0.5s ease 0.2s backwards;
+}
+
+@keyframes successPop {
+    0% {
+        transform: scale(0);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.modal h2 {
+    font-size: 28px;
+    color: #1e293b;
+    margin-bottom: 16px;
+}
+
+.success-amount {
+    font-size: 36px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 20px;
+}
+
+.success-receipt {
+    max-width: 100%;
+    max-height: 200px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    border: 2px solid #e5e7eb;
+}
+
+.done-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.done-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+}
+
+/* Loading Spinner */
+.spinner {
+    border: 3px solid #f3f4f6;
+    border-top: 3px solid #4f46e5;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+    margin-left: 8px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🏦 ABA Payment</h1>
+        <p>Scan QR code and upload your receipt</p>
+    </div>
+
+    <div class="content">
+        <div class="amount-section">
+            <div class="amount-label">Total Amount</div>
+            <div class="amount" id="totalAmount">$0.00</div>
+        </div>
+
+        <div class="qr-section">
+            <div class="qr-label">📱 Scan QR Code to Pay</div>
+            <div class="qr-box">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=ABA_PAY" alt="QR Code">
+            </div>
+        </div>
+
+        <div class="upload-section">
+            <label class="upload-label">📸 Upload Payment Receipt</label>
+            
+            <div class="upload-box" id="uploadBox" onclick="document.getElementById('receiptInput').click()">
+                <img id="receiptPreview" class="receipt-preview">
+                <div id="uploadPlaceholder">
+                    <div class="upload-icon">📄</div>
+                    <div class="upload-text">Click to upload receipt</div>
+                    <div class="upload-hint">PNG, JPG or JPEG (Max 10MB)</div>
+                </div>
+                <input type="file" id="receiptInput" accept="image/*" hidden>
+            </div>
+
+            <div class="file-info" id="fileInfo">
+                <div class="file-icon">✅</div>
+                <div class="file-details">
+                    <div class="file-name" id="fileName"></div>
+                    <div class="file-size" id="fileSize"></div>
+                </div>
+                <button class="remove-btn" onclick="removeFile(event)" title="Remove file">×</button>
+            </div>
+        </div>
+
+        <button class="pay-btn" id="payBtn" disabled onclick="completePayment()">
+            <span id="btnText">Confirm Payment</span>
+        </button>
+    </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div id="successModal">
+    <div class="modal">
+        <div class="success-icon">✓</div>
+        <h2>Payment Successful!</h2>
+        <div class="success-amount" id="successAmount"></div>
+        <img id="successReceipt" class="success-receipt">
+        <button class="done-btn" onclick="finish()">Done</button>
+    </div>
+</div>
+
+
+<script>
+/* ================= CONFIG ================= */
+const API_BASE = "https://lychou19.pythonanywhere.com/api";
+
+/* ================= STATE ================= */
+let bookingData = null;
+let uploadedFile = null;
+let totalAmount = 0;
+
+/* ================= AUTH ================= */
+function getToken() {
+    return localStorage.getItem("access");
+}
+
+/* ================= LOAD BOOKING ================= */
+window.addEventListener("DOMContentLoaded", () => {
+    const raw = sessionStorage.getItem("finalBooking");
+
+    if (!raw) {
+        alert("Booking data not found");
+        window.location.href = "cart.html";
+        return;
+    }
+
+    bookingData = JSON.parse(raw);
+
+    if (!bookingData.booking_id) {
+        alert("Booking ID missing");
+        window.location.href = "cart.html";
+        return;
+    }
+
+    // ✅ Calculate total from cart
+    let total = 0;
+    bookingData.cart.forEach(item => {
+        const qty = item.qty ?? item.quantity ?? 1;
+        total += Number(item.price) * qty;
+    });
+
+    totalAmount = total;
+    document.getElementById("totalAmount").textContent =
+        `$${totalAmount.toFixed(2)}`;
+});
+
+/* ================= FILE UPLOAD WITH PREVIEW ================= */
+document.getElementById("receiptInput").addEventListener("change", e => {
+    uploadedFile = e.target.files[0];
+    if (!uploadedFile) return;
+
+    // Validate file size (10MB max)
+    if (uploadedFile.size > 10 * 1024 * 1024) {
+        alert("File size must be less than 10MB");
+        return;
+    }
+
+    // Validate file type
+    if (!uploadedFile.type.startsWith('image/')) {
+        alert("Please upload an image file");
+        return;
+    }
+
+    // Show file info
+    document.getElementById("fileName").textContent = uploadedFile.name;
+    document.getElementById("fileSize").textContent = formatFileSize(uploadedFile.size);
+    document.getElementById("fileInfo").classList.add("show");
+
+    // Show image preview
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const preview = document.getElementById("receiptPreview");
+        preview.src = e.target.result;
+        preview.classList.add("show");
+        
+        document.getElementById("uploadPlaceholder").style.display = "none";
+        document.getElementById("uploadBox").classList.add("has-file");
+    };
+    reader.readAsDataURL(uploadedFile);
+
+    // Enable payment button
+    document.getElementById("payBtn").disabled = false;
+});
+
+/* ================= REMOVE FILE ================= */
+function removeFile(event) {
+    event.stopPropagation();
+    
+    uploadedFile = null;
+    document.getElementById("receiptInput").value = "";
+    document.getElementById("receiptPreview").classList.remove("show");
+    document.getElementById("receiptPreview").src = "";
+    document.getElementById("uploadPlaceholder").style.display = "block";
+    document.getElementById("uploadBox").classList.remove("has-file");
+    document.getElementById("fileInfo").classList.remove("show");
+    document.getElementById("payBtn").disabled = true;
+}
+
+/* ================= FORMAT FILE SIZE ================= */
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+}
+
+/* ================= COMPLETE PAYMENT ================= */
+async function completePayment() {
+    if (!uploadedFile) {
+        alert("Please upload receipt");
+        return;
+    }
+
+    const payBtn = document.getElementById("payBtn");
+    const btnText = document.getElementById("btnText");
+    
+    // Show loading state
+    payBtn.disabled = true;
+    btnText.innerHTML = 'Processing... <span class="spinner"></span>';
+
+    try {
+        console.log("Booking ID:", bookingData.booking_id);
+        console.log("Amount:", totalAmount);
+        console.log("Token:", getToken());
+
+        /* 1️⃣ CREATE PAYMENT */
+        const createRes = await fetch(`${API_BASE}/payments/`, {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${getToken()}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                booking: bookingData.booking_id,
+                method: "ABA",
+                amount: Number(totalAmount)
+            })
+        });
+
+        if (!createRes.ok) {
+            const err = await createRes.text();
+            console.error("Create payment error:", err);
+            throw new Error("Create payment failed");
+        }
+
+        const payment = await createRes.json();
+
+        /* 2️⃣ UPLOAD RECEIPT */
+        const formData = new FormData();
+        formData.append("receipt", uploadedFile);
+
+        const uploadRes = await fetch(
+            `${API_BASE}/payments/${payment.id}/upload-receipt/`,
+            {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${getToken()}`
+                },
+                body: formData
+            }
+        );
+
+        if (!uploadRes.ok) throw new Error("Receipt upload failed");
+
+        /* 3️⃣ CONFIRM PAYMENT */
+        const payRes = await fetch(
+            `${API_BASE}/payments/${payment.id}/pay/`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Authorization": `Bearer ${getToken()}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    transaction_id: "QR-" + Date.now()
+                })
+            }
+        );
+
+        if (!payRes.ok) throw new Error("Payment confirmation failed");
+
+        /* ✅ SUCCESS UI */
+        document.getElementById("successAmount").textContent =
+            `$${totalAmount.toFixed(2)}`;
+
+        document.getElementById("successReceipt").src =
+            document.getElementById("receiptPreview").src;
+
+        document.getElementById("successModal").classList.add("show");
+
+    } catch (err) {
+        console.error(err);
+        alert("Payment failed. Please try again.");
+        
+        // Reset button state
+        btnText.textContent = 'Confirm Payment';
+        payBtn.disabled = false;
+    }
+}
+
+/* ================= FINISH ================= */
+function finish() {
+    sessionStorage.removeItem("finalBooking");
+    localStorage.removeItem("cart");
+    window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>

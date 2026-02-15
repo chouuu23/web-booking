@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receipt - MOJI FOOD</title>
+
+<style>
+*{
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", sans-serif;
+}
+
+body{
+    background: #f4f6f9;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+}
+
+.receipt-container{
+    width: 100%;
+    max-width: 420px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+/* Header */
+.receipt-header{
+    text-align: center;
+    padding: 25px 20px 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.receipt-header img{
+    width: 70px;
+    margin-bottom: 10px;
+}
+
+.receipt-header h1{
+    color: #e97a42;
+    font-size: 28px;
+    letter-spacing: 1px;
+}
+
+/* Delivery Info */
+.delivery-info{
+    padding: 18px 20px;
+    border-bottom: 1px solid #eee;
+    color: #666;
+}
+
+.delivery-info strong{
+    display: block;
+    color: #111;
+    margin-top: 4px;
+}
+
+/* Items */
+.items{
+    padding: 15px 20px;
+}
+
+.item{
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    color: #555;
+}
+
+.summary{
+    border-top: 1px solid #eee;
+    margin-top: 10px;
+    padding-top: 15px;
+}
+
+.summary div{
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    color: #666;
+}
+
+.total{
+    font-weight: bold;
+    font-size: 18px;
+    color: #111;
+}
+
+/* Footer Button */
+.receipt-footer{
+    padding: 20px;
+}
+
+.btn{
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: #e97a42;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn:hover{
+    background: #d86933;
+}
+</style>
+</head>
+<body>
+
+<div class="receipt-container">
+
+    <div class="receipt-header">
+        <img src="chef.png" alt="Logo">
+        <h1>MOJI FOOD</h1>
+    </div>
+
+    <div class="delivery-info">
+        Delivered to
+        <strong>AUB, Phnom Penh</strong>
+    </div>
+
+    <div class="items">
+
+        <div class="item">
+            <span>Spaghetti</span>
+            <span>$3.00</span>
+        </div>
+
+        <div class="item">
+            <span>Steak Meat</span>
+            <span>$5.00</span>
+        </div>
+
+        <div class="item">
+            <span>Sandwich</span>
+            <span>$2.50</span>
+        </div>
+
+        <div class="summary">
+            <div>
+                <span>Subtotal</span>
+                <span>$10.00</span>
+            </div>
+
+            <div>
+                <span>Delivery Fee</span>
+                <span>$1.50</span>
+            </div>
+
+            <div class="total">
+                <span>Total</span>
+                <span>$11.50</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="receipt-footer">
+        <button class="btn">Download Receipt</button>
+    </div>
+
+</div>
+
+</body>
+</html>

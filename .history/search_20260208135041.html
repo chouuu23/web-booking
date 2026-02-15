@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Search - MOJI FOOD</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Dark Theme */
+        body.dark-theme {
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        body.dark-theme nav {
+            background: #2d2d2d;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        body.dark-theme .search-section {
+            background: linear-gradient(135deg, #2d2d2d 0%, #3a3a3a 100%);
+        }
+
+        body.dark-theme .search-input {
+            background: #3a3a3a;
+            color: #e0e0e0;
+            border-color: #444;
+        }
+
+        body.dark-theme .filters-section {
+            background: linear-gradient(135deg, #2d2d2d 0%, #3a3a3a 100%);
+        }
+
+        body.dark-theme .filters-section h3 {
+            color: #e0e0e0;
+        }
+
+        body.dark-theme .filter-btn {
+            background: #3a3a3a;
+            color: #e0e0e0;
+            border-color: #444;
+        }
+
+        body.dark-theme .section-header h2,
+        body.dark-theme .results-count {
+            color: #e0e0e0;
+        }
+
+        body.dark-theme .product {
+            background: #2d2d2d;
+            color: #e0e0e0;
+        }
+
+        body.dark-theme .sidebar {
+            background: #2d2d2d;
+        }
+
+        body.dark-theme .sidebar-header {
+            border-bottom-color: #444;
+        }
+
+        body.dark-theme .sidebar-subtitle {
+            color: #aaa;
+        }
+
+        body.dark-theme .sidebar-menu-item {
+            color: #e0e0e0;
+        }
+
+        body.dark-theme .sidebar-menu-item:hover {
+            background: #3a3a3a;
+        }
+
+        body.dark-theme .theme-section {
+            border-top-color: #444;
+        }
+
+        body.dark-theme .theme-section h3 {
+            color: #aaa;
+        }
+
+        body.dark-theme .theme-btn {
+            background: #3a3a3a;
+            border-color: #444;
+            color: #e0e0e0;
+        }
+
+        body.dark-theme .theme-btn:hover {
+            background: #4a4a4a;
+        }
+
+        /* Sidebar Overlay */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 998;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -350px;
+            width: 350px;
+            height: 100%;
+            background: white;
+            box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+            transition: left 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-header {
+            padding: 2rem;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        .sidebar-logo {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1rem;
+        }
+
+        .sidebar-logo img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+        }
+
+        .sidebar-title {
+            color: #FF6B35;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-subtitle {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Sidebar Menu */
+        .sidebar-menu {
+            padding: 8px 0;
+        }
+
+        .sidebar-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 22px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            color: #333;
+            border-radius: 12px;
+            margin: 6px 12px;
+            transition: all 0.25s ease;
+        }
+
+        .sidebar-menu-item i {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+            color: #ff6b35;
+        }
+
+        .sidebar-menu-item:hover {
+            background: #fff2ec;
+            color: #ff6b35;
+            transform: translateX(4px);
+        }
+
+        .sidebar-menu-item.active {
+            background: #ff6b35;
+            color: #fff;
+        }
+
+        .sidebar-menu-item.active i {
+            color: #fff;
+        }
+
+        /* Theme Section */
+        .theme-section {
+            padding: 16px 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .theme-section h3 {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 12px;
+        }
+
+        .theme-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .theme-btn {
+            flex: 1;
+            padding: 10px 0;
+            border-radius: 12px;
+            border: 1px solid #e5e5e5;
+            background: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .theme-btn:hover {
+            background: #fff2ec;
+            border-color: #ff6b35;
+        }
+
+        .theme-btn span {
+            font-size: 13px;
+        }
+
+        /* Logout Section */
+        .logout-section {
+            padding: 20px;
+        }
+        .logout-icon {
+    width: 18px;
+    height: 18px;
+    color: white;
+    flex-shrink: 0;
+}
+
+
+        .logout-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 18px;
+            border: none;
+            background: #ff6b35;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .logout-btn:hover {
+            background: #e55a2b;
+            box-shadow: 0 6px 18px rgba(255, 107, 53, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .app-version {
+            text-align: center;
+            padding: 1rem;
+            color: #999;
+            font-size: 0.85rem;
+        }
+
+        .app-version p {
+            margin: 0.25rem 0;
+        }
+
+        .app-version strong {
+            color: #666;
+        }
+
+        /* Menu Toggle Button */
+        .menu-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: #333;
+            padding: 0.5rem;
+            margin-right: 1rem;
+            transition: color 0.3s;
+        }
+
+        .menu-toggle:hover {
+            color: #FF6B35;
+        }
+
+        body.dark-theme .menu-toggle {
+            color: #e0e0e0;
+        }
+
+        /* Search Section */
+        .search-section {
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+            padding: 40px 20px;
+            margin: 30px 0;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .search-section h1 {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        .search-bar-container {
+            display: flex;
+            max-width: 600px;
+            margin: 0 auto;
+            gap: 12px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 16px 20px;
+            border-radius: 50px;
+            border: 2px solid #e8e8e8;
+            font-size: 16px;
+            outline: none;
+            background: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-input:focus {
+            border-color: #ff7a18;
+            box-shadow: 0 4px 20px rgba(255, 122, 24, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .search-btn {
+            padding: 16px 40px;
+            background: linear-gradient(135deg, #ff7a18 0%, #ff9a4d 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 122, 24, 0.2);
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 122, 24, 0.3);
+        }
+
+        /* Filters Section */
+        .filters-section {
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+            padding: 25px 20px;
+            margin: 30px 0;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .filters-section h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: #333;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 15px;
+            font-weight: 500;
+            background: white;
+            border: 2px solid #e8e8e8;
+            color: #555;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-color: #ffb380;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #ff7a18 0%, #ff9a4d 100%);
+            color: white;
+            border-color: #ff7a18;
+            box-shadow: 0 4px 20px rgba(255, 122, 24, 0.3);
+            transform: translateY(-3px);
+        }
+
+        /* Products Section */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section-header h2 {
+            font-size: 1.8rem;
+            color: #333;
+        }
+
+        .results-count {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        /* Animation for products appearing */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .product {
+            animation: fadeInUp 0.4s ease forwards;
+        }
+
+        /* Responsive improvements */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 300px;
+                left: -300px;
+            }
+
+            .search-section h1 {
+                font-size: 1.5rem;
+            }
+
+            .search-bar-container {
+                flex-direction: column;
+            }
+
+            .search-btn {
+                width: 100%;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .filter-btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+
+            .search-input {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<nav>
+    <div class="logo-section">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="logo">
+            <h1>MOJI FOOD</h1>
+            <p>Delivery For Customer</p>
+        </div>
+        <ul class="nav-links">
+            <li><a href="/index.html">Home</a></li>
+            <li><a href="/menu.html">Menu</a></li>
+            <li><a href="/search.html" class="active">Search</a></li>
+            <li><a href="/account.html">Account</a></li>
+        </ul>
+    </div>
+    <div class="nav-icons">
+        <a href="/favorite.html" class="icon-btn">❤️</a>
+        <a href="/user_info.html" class="icon-btn">📅</a>
+        <a href="/cart.html" class="icon-btn">
+            🛒 <span class="cart-count">0</span>
+        </a>
+    </div>
+</nav>
+
+<!-- ===== SIDEBAR OVERLAY ===== -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ===== SIDEBAR ===== -->
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">
+            <img src="https://img.icons8.com/emoji/96/000000/cook-emoji.png" alt="MOJI FOOD Logo">
+        </div>
+      
+    </div>
+
+    <div class="sidebar-menu">
+        <a href="/account.html" class="sidebar-menu-item">
+            <i class="fa-regular fa-user"></i>
+            <span>Account</span>
+        </a>
+
+        <a href="/book_time.html" class="sidebar-menu-item">
+            <i class="fa-regular fa-calendar"></i>
+            <span>Calendar</span>
+        </a>
+
+        <a href="/contact.html" class="sidebar-menu-item">
+            <i class="fa-solid fa-phone"></i>
+            <span>Contact</span>
+        </a>
+
+        <a href="/location.html" class="sidebar-menu-item">
+            <i class="fa-solid fa-location-dot"></i>
+            <span>Location</span>
+        </a>
+    </div>
+
+    <div class="theme-section">
+        <h3>Theme</h3>
+        <div class="theme-row">
+            <button onclick="setTheme('light')" class="theme-btn">
+                ☀️ <span>Light</span>
+            </button>
+            <button onclick="setTheme('dark')" class="theme-btn">
+                🌙 <span>Dark</span>
+            </button>
+            <button onclick="setTheme('system')" class="theme-btn">
+                ⚙️ <span>System</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="logout-section">
+        <button class="logout-btn" onclick="logout()">
+            Logout <span class="logout-icon">↗️</span>
+        </button>
+    </div>
+
+    <div class="app-version">
+        <p><strong>App Version:</strong> V 1.0.0</p>
+        <p>Developed by Team 5</p>
+    </div>
+</div>
+
+<!-- ================= MAIN CONTENT ================= -->
+<main class="container">
+    
+    <!-- SEARCH SECTION -->
+    <section class="search-section">
+        <h1>🔍 Search Food</h1>
+        <div class="search-bar-container">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search for food, drinks, snacks...">
+            <button class="search-btn" onclick="performSearch()">Search</button>
+        </div>
+    </section>
+
+    <!-- FILTERS -->
+    <section class="filters-section">
+        <h3>Filter by Category</h3>
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterCategory('all', this)">All</button>
+            <button class="filter-btn" onclick="filterCategory('food', this)">🍔 Food</button>
+            <button class="filter-btn" onclick="filterCategory('drink', this)">🥤 Drink</button>
+            <button class="filter-btn" onclick="filterCategory('cake', this)">🍰 Cake</button>
+            <button class="filter-btn" onclick="filterCategory('snack', this)">🍿 Snack</button>
+        </div>
+    </section>
+
+    <!-- SEARCH RESULTS -->
+    <section class="products-section">
+        <div class="section-header">
+            <h2>Search Results</h2>
+            <span class="results-count" id="resultsCount">Loading...</span>
+        </div>
+
+        <div class="products products-grid" id="productsGrid">
+            <!-- Products will be dynamically loaded here -->
+        </div>
+    </section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+    <div class="footer-content">
+        <div class="footer-section">
+            <h4>MOJI FOOD</h4>
+            <p>Delivering fresh and healthy food to your doorstep.</p>
+            <p>📞 000 123 456 789</p>
+            <p>📧 info@mojifood.com</p>
+        </div>
+        <div class="footer-section">
+            <h4>Quick Links</h4>
+            <ul>
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/menu.html">Menu</a></li>
+                <li><a href="/search.html">Search</a></li>
+                <li><a href="/account.html">Account</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h4>Customer Service</h4>
+            <ul>
+                <li><a href="#">FAQ</a></li>
+                <li><a href="#">Shipping Info</a></li>
+                <li><a href="#">Returns</a></li>
+                <li><a href="#">Track Order</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h4>Follow Us</h4>
+            <ul>
+                <li><a href="#">Facebook</a></li>
+                <li><a href="#">Instagram</a></li>
+                <li><a href="#">Twitter</a></li>
+                <li><a href="#">YouTube</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2026 MOJI FOOD. All rights reserved.</p>
+    </div>
+</footer>
+
+<!-- ================= SCRIPTS ================= -->
+<script>
+/* ================= CONFIG ================= */
+const API_URL = "https://lychou19.pythonanywhere.com/api/products/";
+
+/* ================= STATE ================= */
+let allProducts = [];
+let currentCategory = "all";
+let searchQuery = "";
+
+/* ================= CATEGORY MAP ================= */
+const CATEGORY_MAP = {
+    1: "food",
+    2: "snack",
+    3: "cake",
+    4: "drink"
+};
+
+/* ================= LOAD ================= */
+document.addEventListener("DOMContentLoaded", () => {
+    fetchProducts();
+    setupSearch();
+});
+
+/* ================= SETUP SEARCH ================= */
+function setupSearch() {
+    const searchInput = document.getElementById("searchInput");
+    
+    searchInput.addEventListener("input", () => {
+        searchQuery = searchInput.value.toLowerCase();
+        renderProducts();
+    });
+
+    searchInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+            performSearch();
+        }
+    });
+}
+
+function performSearch() {
+    const searchInput = document.getElementById("searchInput");
+    searchQuery = searchInput.value.toLowerCase();
+    renderProducts();
+}
+
+/* ================= FETCH PRODUCTS ================= */
+async function fetchProducts() {
+    try {
+        const res = await fetch(API_URL);
+        allProducts = await res.json();
+        renderProducts();
+    } catch (err) {
+        console.error("API Error:", err);
+        document.getElementById("productsGrid").innerHTML = `
+            <p style="grid-column:1/-1;text-align:center;color:#666;padding:40px 20px;">
+                <span style="font-size:48px;display:block;margin-bottom:10px;">⚠️</span>
+                <strong style="display:block;font-size:18px;margin-bottom:8px;">Failed to load products</strong>
+                <span style="font-size:14px;">Please try again later</span>
+            </p>
+        `;
+        document.getElementById("resultsCount").textContent = "0 items found";
+    }
+}
+
+/* ================= RENDER PRODUCTS ================= */
+function renderProducts() {
+    const grid = document.getElementById("productsGrid");
+    const resultsCount = document.getElementById("resultsCount");
+    grid.innerHTML = "";
+
+    let filtered = allProducts;
+
+    // CATEGORY FILTER
+    if (currentCategory !== "all") {
+        filtered = filtered.filter(p => {
+            if (p.category_id && CATEGORY_MAP[p.category_id]) {
+                return CATEGORY_MAP[p.category_id] === currentCategory;
+            }
+            if (typeof p.category === "number" && CATEGORY_MAP[p.category]) {
+                return CATEGORY_MAP[p.category] === currentCategory;
+            }
+            if (typeof p.category === "object" && p.category?.categoryName) {
+                return p.category.categoryName.toLowerCase() === currentCategory;
+            }
+            if (typeof p.category === "string") {
+                return p.category.toLowerCase() === currentCategory;
+            }
+            return false;
+        });
+    }
+
+    // SEARCH FILTER
+    if (searchQuery) {
+        filtered = filtered.filter(p =>
+            p.name.toLowerCase().includes(searchQuery)
+        );
+    }
+
+    // UPDATE RESULTS COUNT
+    resultsCount.textContent = `${filtered.length} item${filtered.length !== 1 ? 's' : ''} found`;
+
+    if (filtered.length === 0) {
+        grid.innerHTML = `
+            <p style="grid-column:1/-1;text-align:center;color:#666;padding:40px 20px;">
+                <span style="font-size:48px;display:block;margin-bottom:10px;">🔍</span>
+                <strong style="display:block;font-size:18px;margin-bottom:8px;">No products found</strong>
+                <span style="font-size:14px;">Try adjusting your search or filter</span>
+            </p>
+        `;
+        return;
+    }
+
+    filtered.forEach((product, index) => {
+        const card = createProductCard(product);
+        card.style.animationDelay = `${index * 0.05}s`;
+        grid.appendChild(card);
+    });
+}
+
+/* ================= PRODUCT CARD ================= */
+function createProductCard(product) {
+    const div = document.createElement("div");
+    div.className = "product";
+
+    const productId = product.productId || product.id;
+
+    const imageUrl =
+        product.image && product.image.startsWith("http")
+            ? product.image
+            : `https://lychou19.pythonanywhere.com${product.image}`;
+
+    div.innerHTML = `
+        <div class="product-image">
+            <img src="${imageUrl}" alt="${product.name}">
+            ${product.isPopular ? `<span class="badge">Popular</span>` : ""}
+        </div>
+        <div class="product-info">
+            <h3>${product.name}</h3>
+            <p class="price">$${Number(product.price).toFixed(2)}</p>
+            <button class="order-btn" onclick="goToDetail(${productId})">
+                Order Now
+            </button>
+        </div>
+    `;
+    return div;
+}
+
+/* ================= FILTER CATEGORY ================= */
+function filterCategory(category, button) {
+    // Update active state
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    button.classList.add('active');
+    
+    currentCategory = category;
+    renderProducts();
+}
+
+/* ================= ROUTE ================= */
+function goToDetail(id) {
+    window.location.href = `product.html?id=${id}`;
+}
+</script>
+
+<!-- ================= SIDEBAR SCRIPT ================= -->
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+menuToggle.addEventListener("click", () => {
+    sidebar.classList.toggle("active");
+    sidebarOverlay.classList.toggle("active");
+});
+
+sidebarOverlay.addEventListener("click", () => {
+    sidebar.classList.remove("active");
+    sidebarOverlay.classList.remove("active");
+});
+
+// Theme switching
+function setTheme(theme) {
+    if (theme === 'dark') {
+        document.body.classList.add('dark-theme');
+        localStorage.setItem('theme', 'dark');
+    } else if (theme === 'light') {
+        document.body.classList.remove('dark-theme');
+        localStorage.setItem('theme', 'light');
+    } else if (theme === 'system') {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (prefersDark) {
+            document.body.classList.add('dark-theme');
+        } else {
+            document.body.classList.remove('dark-theme');
+        }
+        localStorage.setItem('theme', 'system');
+    }
+}
+
+// Load saved theme on page load
+window.addEventListener('DOMContentLoaded', () => {
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    setTheme(savedTheme);
+});
+
+function logout() {
+    if (confirm('Are you sure you want to logout?')) {
+        localStorage.clear();
+        sessionStorage.clear();
+        window.location.href = '/login.html';
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Menu - MOJI FOOD</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="static/css/style.css">
+</head>
+
+<body>
+
+<!-- IMPORTED COMPONENTS -->
+<div id="sidebar"></div>
+<div id="header"></div>
+
+<!-- ================= HEADER ================= -->
+<section class="menu-header">
+    <div class="container">
+        <h1>Our Menu</h1>
+        <p>Discover our delicious selection of food and drinks</p>
+    </div>
+</section>
+
+<!-- ================= CONTENT ================= -->
+<main class="container">
+
+    <!-- ===== CATEGORY FILTER ===== -->
+    <section class="categories-section">
+        <h2>Categories</h2>
+        <div class="categories">
+            <div class="category active" data-category="all">🍽️ All</div>
+            <div class="category" data-category="food">🍔 Food</div>
+            <div class="category" data-category="drink">🥤 Drink</div>
+            <div class="category" data-category="cake">🍰 Cake</div>
+            <div class="category" data-category="snack">🍿 Snack</div>
+        </div>
+    </section>
+
+    <!-- ===== SEARCH BAR ===== -->
+    <section class="search-section">
+        <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search food, drink, cake..."
+        />
+    </section>
+
+    <!-- ===== PRODUCTS GRID ===== -->
+    <section class="products-section">
+        <div class="products products-grid" id="productsGrid"></div>
+    </section>
+
+</main>
+
+<!-- IMPORTED FOOTER -->
+<div id="footer"></div>
+
+<!-- ================= SCRIPTS ================= -->
+<script src="/static/js/include.js"></script>
+
+<script>
+/* YOUR EXISTING MENU JS — NO CHANGE */
+const API_URL = "https://lychou19.pythonanywhere.com/api/products/";
+let allProducts = [];
+let currentCategory = "all";
+let searchQuery = "";
+
+const CATEGORY_MAP = {
+    1: "food",
+    2: "snack",
+    3: "cake",
+    4: "drink"
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+    fetchProducts();
+    setupCategoryFilters();
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+        searchQuery = e.target.value.toLowerCase();
+        renderProducts();
+    });
+});
+
+/* rest unchanged */
+</script>
+
+</body>
+</html>

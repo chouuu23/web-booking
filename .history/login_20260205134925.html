@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | MOJI FOOD</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #ff6b35 45%, #fff6ef 45%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Login Card */
+        .login-card {
+            width: 420px;
+            background: #fff;
+            border-radius: 22px;
+            padding: 40px 34px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        /* Logo */
+        .logo-wrapper {
+            position: absolute;
+            top: -55px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 110px;
+            height: 110px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .logo-wrapper img {
+            width: 75px;
+        }
+
+        .login-title {
+            margin-top: 70px;
+            text-align: center;
+        }
+
+        .login-title h2 {
+            color: #ff6b35;
+            margin-bottom: 6px;
+        }
+
+        .login-title p {
+            font-size: 14px;
+            color: #777;
+        }
+
+        /* Inputs */
+        .input-group {
+            margin-top: 24px;
+            position: relative;
+        }
+
+        .input-group label {
+            font-size: 13px;
+            color: #555;
+        }
+
+        .input-group input {
+            width: 100%;
+            border: none;
+            border-bottom: 2px solid #ddd;
+            padding: 10px 34px 8px 0;
+            font-size: 15px;
+            margin-top: 6px;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 0;
+            bottom: 10px;
+            cursor: pointer;
+            color: #777;
+        }
+
+        /* Button */
+        .login-btn {
+            margin-top: 32px;
+            width: 100%;
+            padding: 14px;
+            border-radius: 30px;
+            border: none;
+            background: #ff6b35;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .login-btn:hover {
+            background: #e55a2b;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255,107,53,0.4);
+        }
+
+        /* Footer */
+        .login-footer {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .login-footer a {
+            color: #ff6b35;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .login-card {
+                width: 90%;
+                padding: 36px 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-card">
+    <div class="logo-wrapper">
+        <img src="/images/LOGO.png" alt="MOJI FOOD">
+
+    </div>
+
+    <div class="login-title">
+        <h2>Welcome Back</h2>
+        <p>Login to continue ordering delicious food</p>
+    </div>
+
+    <div class="input-group">
+        <label>Username</label>
+        <input type="text">
+    </div>
+
+    <div class="input-group">
+        <label>Password</label>
+        <input type="password" id="password">
+        <i class="fa-regular fa-eye-slash toggle-password" onclick="togglePassword()"></i>
+    </div>
+
+    <button class="login-btn">Login</button>
+
+    <div class="login-footer">
+        Don’t have an account?
+        <a href="/register.html">Register</a>
+    </div>
+</div>
+
+<script>
+function togglePassword() {
+    const input = document.getElementById('password');
+    const icon = document.querySelector('.toggle-password');
+
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+    } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+    }
+}
+</script>
+
+</body>
+</html>

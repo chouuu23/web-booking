@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Calendar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --coral-primary: #eb8a6f;
+            --coral-hover: #f19d85;
+            --coral-light: #fef5f2;
+            --text-dark: #2d3748;
+            --text-gray: #718096;
+            --text-light: #a0aec0;
+            --border-light: #e2e8f0;
+            --bg-white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f7fafc;
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .header-text {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 40px;
+        }
+
+        .calendar-container {
+            width: 100%;
+            max-width: 1100px;
+            background: var(--bg-white);
+            border-radius: 16px;
+            padding: 48px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 48px;
+        }
+
+        .month-year {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            background: var(--bg-white);
+            border: 1px solid var(--border-light);
+            color: var(--text-dark);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-btn:hover {
+            background: var(--coral-light);
+            border-color: var(--coral-primary);
+            color: var(--text-dark);
+        }
+
+        .nav-btn.today-btn {
+            background: var(--coral-primary);
+            color: white;
+            border-color: var(--coral-primary);
+        }
+
+        .nav-btn.today-btn:hover {
+            background: var(--coral-hover);
+            border-color: var(--coral-hover);
+        }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0;
+            margin-bottom: 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .weekday {
+            text-align: center;
+            font-weight: 500;
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            padding: 16px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0;
+        }
+
+        .day-cell {
+            aspect-ratio: 1.3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            position: relative;
+            border-right: 1px solid var(--border-light);
+            border-bottom: 1px solid var(--border-light);
+            transition: all 0.2s ease;
+        }
+
+        .day-cell:nth-child(7n) {
+            border-right: none;
+        }
+
+        .day-cell.other-month {
+            color: var(--text-light);
+            background: #fafafa;
+        }
+
+        .day-cell:not(.other-month):hover {
+            background: var(--coral-light);
+        }
+
+        .day-cell.today {
+            background: var(--coral-primary);
+            color: white;
+            font-weight: 600;
+            border-radius: 8px;
+            margin: 4px;
+            border: none;
+            position: relative;
+        }
+
+        .day-cell.today::after {
+            content: '';
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .day-cell.has-event:not(.today)::after {
+            content: '';
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            background: var(--coral-primary);
+            border-radius: 50%;
+        }
+
+        @media (max-width: 768px) {
+            .calendar-container {
+                padding: 24px;
+            }
+
+            .calendar-header {
+                flex-direction: column;
+                gap: 20px;
+                align-items: flex-start;
+            }
+
+            .month-year {
+                font-size: 1.5rem;
+            }
+
+            .day-cell {
+                font-size: 0.9rem;
+            }
+
+            .weekday {
+                font-size: 0.7rem;
+                padding: 12px 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-text {
+                font-size: 0.75rem;
+            }
+
+            .month-year {
+                font-size: 1.25rem;
+            }
+
+            .nav-btn {
+                padding: 8px 14px;
+                font-size: 0.8rem;
+            }
+
+            .day-cell {
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header-text">ORGANIZE YOUR TIME</div>
+    
+    <div class="calendar-container">
+        <div class="calendar-header">
+            <div class="month-year" id="monthYear"></div>
+            <div class="nav-buttons">
+                <button class="nav-btn" id="prevBtn">
+                    <span>←</span> Prev
+                </button>
+                <button class="nav-btn today-btn" id="todayBtn">
+                    Today
+                </button>
+                <button class="nav-btn" id="nextBtn">
+                    Next <span>→</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="weekdays">
+            <div class="weekday">Sun</div>
+            <div class="weekday">Mon</div>
+            <div class="weekday">Tue</div>
+            <div class="weekday">Wed</div>
+            <div class="weekday">Thu</div>
+            <div class="weekday">Fri</div>
+            <div class="weekday">Sat</div>
+        </div>
+
+        <div class="days-grid" id="daysGrid"></div>
+    </div>
+
+    <script>
+        let currentDate = new Date();
+        
+        const monthNames = [
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        ];
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            // Update header
+            document.getElementById('monthYear').textContent = `${monthNames[month]} ${year}`;
+            
+            // Get first day of month and number of days
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const daysInPrevMonth = new Date(year, month, 0).getDate();
+            
+            // Get today's date for comparison
+            const today = new Date();
+            const isCurrentMonth = today.getMonth() === month && today.getFullYear() === year;
+            const todayDate = today.getDate();
+            
+            // Clear previous days
+            const daysGrid = document.getElementById('daysGrid');
+            daysGrid.innerHTML = '';
+            
+            // Add previous month's trailing days
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'day-cell other-month';
+                dayCell.textContent = daysInPrevMonth - i;
+                daysGrid.appendChild(dayCell);
+            }
+            
+            // Add current month's days
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'day-cell';
+                
+                if (isCurrentMonth && day === todayDate) {
+                    dayCell.classList.add('today');
+                }
+                
+                // Add some sample event dots
+                if (day === 14 || day === 21 || day === 28) {
+                    dayCell.classList.add('has-event');
+                }
+                
+                dayCell.textContent = day;
+                daysGrid.appendChild(dayCell);
+            }
+            
+            // Add next month's leading days to fill the grid
+            const totalCells = daysGrid.children.length;
+            const remainingCells = Math.ceil(totalCells / 7) * 7 - totalCells;
+            
+            for (let day = 1; day <= remainingCells; day++) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'day-cell other-month';
+                dayCell.textContent = day;
+                daysGrid.appendChild(dayCell);
+            }
+        }
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        });
+
+        document.getElementById('todayBtn').addEventListener('click', () => {
+            currentDate = new Date();
+            renderCalendar();
+        });
+
+        // Initial render
+        renderCalendar();
+    </script>
+</body>
+</html>

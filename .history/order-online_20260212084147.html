@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Online - MOJI FOOD</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: #f5f7fb;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 18px;
+      border-bottom: 1px solid #eee;
+    }
+
+    #map {
+      height: 260px;
+    }
+
+    .form {
+      padding: 20px;
+    }
+
+    .form input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      background: #ff6b35;
+      color: white;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.9
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h2>Order Online</h2>
+    </div>
+
+    <div id="map"></div>
+
+    <div class="form">
+      <input id="name" placeholder="Name">
+      <input id="phone" placeholder="Phone">
+      <input id="detailAddress" placeholder="Detail address">
+      <button onclick="submitOrder()">Confirm</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    const API_BASE = "https://lychou19.pythonanywhere.com/api";
+
+    /* ================= MAP ================= */
+    let lat = 11.5564;
+    let lng = 104.9282;
+
+    const map = L.map("map").setView([lat, lng], 13);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png")
+      .addTo(map);
+
+    const marker = L.marker([lat, lng], { draggable: true })
+      .addTo(map);
+
+    marker.on("dragend", e => {
+      const pos = e.target.getLatLng();
+      lat = pos.lat;
+      lng = pos.lng;
+    });
+
+    map.on("click", e => {
+      marker.setLatLng(e.latlng);
+      lat = e.latlng.lat;
+      lng = e.latlng.lng;
+    });
+
+    /* ================= AUTH ================= */
+    function getToken() {
+      return localStorage.getItem("access") ||
+        localStorage.getItem("access_token");
+    }
+
+    function getUserIdFromToken(token) {
+      try {
+        const payload = JSON.parse(atob(token.split(".")[1]));
+        return payload.user_id || payload.id;
+      } catch {
+        return null;
+      }
+    }
+
+    /* ================= SUBMIT ORDER ================= */
+    async function submitOrder() {
+
+      const token = getToken();
+      if (!token) {
+        alert("Login required");
+        return;
+      }
+
+      const userId = getUserIdFromToken(token);
+      if (!userId) {
+        alert("Invalid session");
+        return;
+      }
+
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const detailAddress =
+        document.getElementById("detailAddress").value.trim();
+
+      if (!name || !phone || !detailAddress) {
+        alert("Please fill all fields");
+        return;
+      }
+
+      const cartItems =
+        JSON.parse(localStorage.getItem("cart")) || [];
+
+      if (cartItems.length === 0) {
+        alert("Cart is empty");
+        return;
+      }
+
+      try {
+
+        /* ===== 1️⃣ SAVE LOCATION ===== */
+        const locationRes = await fetch(
+          `${API_BASE}/locations/`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + token
+            },
+            body: JSON.stringify({
+              user: userId,
+              name: name,
+              phone: phone,
+              latitude: lat,
+              longitude: lng,
+              detail_address: detailAddress
+            })
+          }
+        );
+
+        const locationData = await locationRes.json();
+
+        if (!locationRes.ok) {
+          console.error(locationData);
+          alert("Failed to save location");
+          return;
+        }
+
+        /* ===== 2️⃣ CREATE BOOKING ===== */
+       /* ===== 2️⃣ CREATE BOOKING ===== */
+const bookingRes = await fetch(
+  `${API_BASE}/bookings/`,
+  {
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "Authorization":"Bearer "+token
+    },
+    body:JSON.stringify({
+      user: userId,                 // add this if required
+      location: locationData.id,
+      date: new Date().toISOString().split("T")[0],
+      time: new Date().toTimeString().split(" ")[0],
+      guests: 1,
+      payment_method: "ABA"
+    })
+  }
+);
+
+const bookingData = await bookingRes.json();
+
+if(!bookingRes.ok){
+  console.error("Booking error:", bookingData);
+  alert("Failed to create booking");
+  return;
+}
+
+
+
+        if (!bookingRes.ok) {
+          console.error(bookingData);
+          alert("Failed to create booking");
+          return;
+        }
+
+        console.log("Booking created:", bookingData);
+
+        /* ===== 3️⃣ SAVE EVERYTHING ===== */
+        sessionStorage.setItem("finalOrder", JSON.stringify({
+          booking_id: bookingData.id,
+          location: locationData,
+          cart: cartItems
+        }));
+
+        /* ===== 4️⃣ ROUTE TO RECEIPT ===== */
+        window.location.href = "receipt.html";
+
+      } catch (err) {
+        console.error(err);
+        alert("Network error");
+      }
+    }
+  </script>
+
+</body>
+
+</html>

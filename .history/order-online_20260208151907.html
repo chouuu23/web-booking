@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Order Online - MOJI FOOD</title>
+
+<!-- Leaflet CSS -->
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<style>
+/* ===== BASE ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", sans-serif;
+  background: #f5f7fb;
+  color: #333;
+}
+
+/* ===== CONTAINER ===== */
+.order-container {
+  max-width: 900px;
+  margin: 30px auto;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  overflow: hidden;
+}
+
+/* ===== HEADER ===== */
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 22px;
+  border-bottom: 1px solid #eee;
+}
+
+.order-header h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.close-btn {
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* ===== MAP ===== */
+.map-wrapper {
+  position: relative;
+}
+
+#map {
+  width: 100%;
+  height: 260px;
+}
+
+/* DELIVERY INFO */
+.delivery-info {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: #fff;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+}
+
+.delivery-info div {
+  margin-bottom: 6px;
+}
+
+/* ===== FORM ===== */
+.form-section {
+  padding: 22px;
+}
+
+.address-box {
+  background: #f1f3f7;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  margin-bottom: 18px;
+  line-height: 1.6;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px;
+  font-size: 15px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+}
+
+/* SUBMIT BUTTON */
+.submit-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: #1e4fff;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.submit-btn:hover {
+  background: #163edc;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .order-container {
+    margin: 0;
+    border-radius: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="order-container">
+
+  <!-- HEADER -->
+  <div class="order-header">
+    <h2>Order Online</h2>
+    <span class="close-btn" onclick="history.back()">✕</span>
+  </div>
+
+  <!-- MAP -->
+  <div class="map-wrapper">
+    <div id="map"></div>
+
+  
+  </div>
+
+  <!-- FORM -->
+  <div class="form-section">
+
+    <div class="address-box" id="addressBox">
+      📍 Click or drag the pin to select delivery location
+    </div>
+
+    <div class="form-group">
+      <label>Name</label>
+      <input type="text" placeholder="Enter your name">
+    </div>
+
+    <div class="form-group">
+      <label>Phone</label>
+      <input type="tel" placeholder="098xxxxxx">
+    </div>
+
+    <div class="form-group">
+      <label>City</label>
+      <input type="text" value="Phnom Penh">
+    </div>
+
+    <!-- Hidden coordinates -->
+    <input type="hidden" id="lat">
+    <input type="hidden" id="lng">
+
+    <button class="submit-btn">
+      Confirm Order
+    </button>
+
+  </div>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+/* ===== DEFAULT LOCATION (PHNOM PENH) ===== */
+let selectedLat = 11.5564;
+let selectedLng = 104.9282;
+
+/* ===== INIT MAP ===== */
+const map = L.map("map").setView([selectedLat, selectedLng], 13);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  attribution: "© OpenStreetMap contributors"
+}).addTo(map);
+
+/* ===== DRAGGABLE MARKER ===== */
+const marker = L.marker([selectedLat, selectedLng], {
+  draggable: true
+}).addTo(map);
+
+/* ===== UPDATE LOCATION DISPLAY ===== */
+function updateAddress(lat, lng) {
+  document.getElementById("addressBox").innerHTML = `
+    📍 Selected Location:<br>
+    Latitude: <strong>${lat.toFixed(6)}</strong><br>
+    Longitude: <strong>${lng.toFixed(6)}</strong>
+  `;
+
+  document.getElementById("lat").value = lat;
+  document.getElementById("lng").value = lng;
+
+  console.log("Selected:", lat, lng);
+}
+
+/* ===== MARKER DRAG ===== */
+marker.on("dragend", function (e) {
+  const pos = e.target.getLatLng();
+  selectedLat = pos.lat;
+  selectedLng = pos.lng;
+  updateAddress(selectedLat, selectedLng);
+});
+
+/* ===== MAP CLICK ===== */
+map.on("click", function (e) {
+  selectedLat = e.latlng.lat;
+  selectedLng = e.latlng.lng;
+  marker.setLatLng(e.latlng);
+  updateAddress(selectedLat, selectedLng);
+});
+
+/* INITIAL DISPLAY */
+updateAddress(selectedLat, selectedLng);
+</script>
+
+</body>
+</html>

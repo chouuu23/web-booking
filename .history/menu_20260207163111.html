@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Menu - MOJI FOOD</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- MAIN STYLE -->
+    <link rel="stylesheet" href="static/css/style.css">
+
+    <!-- FONT AWESOME -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        /* ================= SEARCH ================= */
+        .search-section {
+            margin: 30px 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .search-input {
+            width: 100%;
+            max-width: 420px;
+            padding: 12px 18px;
+            border-radius: 30px;
+            border: 1px solid #ddd;
+            font-size: 16px;
+        }
+
+        /* ================= SIDEBAR ================= */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -320px;
+            width: 320px;
+            height: 100%;
+            background: #fff;
+            z-index: 999;
+            box-shadow: 2px 0 15px rgba(0,0,0,.15);
+            transition: left .3s ease;
+            overflow-y: auto;
+        }
+        .sidebar.active { left: 0; }
+
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.45);
+            z-index: 998;
+            opacity: 0;
+            pointer-events: none;
+            transition: .3s;
+        }
+        .sidebar-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .menu-toggle {
+            font-size: 22px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-right: 12px;
+        }
+
+        /* ================= PRODUCTS FIX ================= */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 24px;
+            margin-top: 40px;
+        }
+
+        .product {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+            text-align: center;
+            transition: transform .25s ease;
+        }
+
+        .product:hover {
+            transform: translateY(-6px);
+        }
+
+        .product img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .product h3 {
+            margin: 14px 0 6px;
+            font-size: 18px;
+        }
+
+        .product .price {
+            color: #ff6b35;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .product button {
+            background: #ff6b35;
+            color: #fff;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 22px;
+            margin-bottom: 16px;
+            cursor: pointer;
+        }
+
+        .product button:hover {
+            background: #e85a2a;
+        }
+
+        /* ================= FOOTER ================= */
+        .site-footer {
+            background: #2f2f2f;
+            color: #ddd;
+            padding: 60px 5% 20px;
+            margin-top: 80px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 40px;
+        }
+
+        .footer-title {
+            color: #ff6b35;
+            margin-bottom: 15px;
+        }
+
+        .footer-section ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-section a {
+            color: #ccc;
+            text-decoration: none;
+        }
+
+        .footer-section a:hover {
+            color: #ff6b35;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #444;
+            margin-top: 30px;
+            padding-top: 15px;
+            text-align: center;
+            font-size: 13px;
+            color: #aaa;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ===== SIDEBAR OVERLAY ===== -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ===== SIDEBAR ===== -->
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <img src="https://img.icons8.com/emoji/96/000000/cook-emoji.png">
+        <h2>MOJI FOOD</h2>
+        <p>Delivery For Customer</p>
+    </div>
+
+    <div class="sidebar-menu">
+        <a href="/account.html"><i class="fa-user fa-regular"></i> Account</a>
+        <a href="/book_time.html"><i class="fa-calendar fa-regular"></i> Calendar</a>
+        <a href="/contact.html"><i class="fa-phone fa-solid"></i> Contact</a>
+        <a href="/location.html"><i class="fa-location-dot fa-solid"></i> Location</a>
+    </div>
+
+    <button onclick="logout()">Logout ↗️</button>
+</div>
+
+<!-- ================= NAVBAR ================= -->
+<nav>
+    <div class="logo-section">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="logo">
+            <h1>MOJI FOOD</h1>
+            <p>Delivery For Customer</p>
+        </div>
+    </div>
+</nav>
+
+<!-- ================= HEADER ================= -->
+<section class="menu-header">
+    <h1>Our Menu</h1>
+    <p>Discover our delicious selection of food and drinks</p>
+</section>
+
+<!-- ================= CONTENT ================= -->
+<main class="container">
+
+    <section class="categories-section">
+        <div class="categories">
+            <div class="category active" data-category="all">🍽️ All</div>
+            <div class="category" data-category="food">🍔 Food</div>
+            <div class="category" data-category="drink">🥤 Drink</div>
+            <div class="category" data-category="cake">🍰 Cake</div>
+            <div class="category" data-category="snack">🍿 Snack</div>
+        </div>
+    </section>
+
+    <section class="search-section">
+        <input id="searchInput" class="search-input" placeholder="Search food...">
+    </section>
+
+    <div class="products-grid" id="productsGrid"></div>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="site-footer">
+    <div class="footer-content">
+        <div class="footer-section">
+            <h4 class="footer-title">MOJI FOOD</h4>
+            <p>Delivering fresh and healthy food to your doorstep.</p>
+            <p>📞 000 123 456 789</p>
+            <p>📧 info@mojifood.com</p>
+        </div>
+
+        <div class="footer-section">
+            <h4 class="footer-title">Follow Us</h4>
+            <ul>
+                <li><a href="#">Facebook</a></li>
+                <li><a href="#">Instagram</a></li>
+                <li><a href="#">Twitter</a></li>
+                <li><a href="#">YouTube</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        &copy; 2026 MOJI FOOD. All rights reserved.
+    </div>
+</footer>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+const API_URL = "https://lychou19.pythonanywhere.com/api/products/";
+let allProducts = [], currentCategory="all", searchQuery="";
+
+document.addEventListener("DOMContentLoaded", () => {
+    fetch(API_URL).then(r=>r.json()).then(d=>{allProducts=d;render();});
+    document.getElementById("searchInput").oninput=e=>{
+        searchQuery=e.target.value.toLowerCase();render();
+    };
+});
+
+function render(){
+    const g=document.getElementById("productsGrid");
+    g.innerHTML="";
+    allProducts.filter(p=>p.name.toLowerCase().includes(searchQuery))
+    .forEach(p=>{
+        const img=p.image.startsWith("http")?p.image:`https://lychou19.pythonanywhere.com${p.image}`;
+        g.innerHTML+=`
+        <div class="product">
+            <img src="${img}">
+            <h3>${p.name}</h3>
+            <p class="price">$${p.price}</p>
+            <button>Order Now</button>
+        </div>`;
+    });
+}
+
+menuToggle.onclick=()=>{sidebar.classList.add("active");sidebarOverlay.classList.add("active");};
+sidebarOverlay.onclick=()=>{sidebar.classList.remove("active");sidebarOverlay.classList.remove("active");};
+</script>
+
+</body>
+</html>
