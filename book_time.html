@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Book Your Table - Restaurant Reservation</title>
-    <link rel="stylesheet" href="static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
             margin: 0;
@@ -14,30 +14,384 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: #fafafa;
             min-height: 100vh;
+            color: #333;
+            transition: background-color 0.3s, color 0.3s;
         }
 
-        /* Header */
-        .nav-icons {
+        /* Dark Theme */
+        body.dark-theme {
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        body.dark-theme nav {
+            background: #2d2d2d;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        body.dark-theme .logo h1 {
+            color: #ff9a4d;
+        }
+
+        body.dark-theme .nav-links a {
+            color: #e0e0e0;
+        }
+
+        body.dark-theme .icon-btn {
+            background: #3a3a3a;
+            border-color: #444;
+        }
+
+        body.dark-theme .icon-btn:hover {
+            background: #4a4a4a;
+            border-color: #FF6B35;
+        }
+
+        body.dark-theme .booking-form,
+        body.dark-theme .booking-summary,
+        body.dark-theme .feature-card {
+            background: #2d2d2d;
+        }
+
+        body.dark-theme .page-title,
+        body.dark-theme .section-label,
+        body.dark-theme .summary-title,
+        body.dark-theme .feature-title {
+            color: #e0e0e0;
+        }
+
+        body.dark-theme .breadcrumb a,
+        body.dark-theme .page-subtitle,
+        body.dark-theme .summary-label,
+        body.dark-theme .feature-desc {
+            color: #aaa;
+        }
+
+        body.dark-theme .date-card,
+        body.dark-theme .time-card,
+        body.dark-theme .guest-counter {
+            background: #3a3a3a;
+            border-color: #444;
+        }
+
+        body.dark-theme .counter-btn {
+            background: #2d2d2d;
+        }
+
+        body.dark-theme .sidebar {
+            background: #2d2d2d;
+        }
+
+        body.dark-theme .sidebar-menu-item {
+            color: #e0e0e0;
+        }
+
+        body.dark-theme .sidebar-menu-item:hover {
+            background: #3a3a3a;
+        }
+
+        body.dark-theme .theme-btn {
+            background: #3a3a3a;
+            border-color: #444;
+            color: #e0e0e0;
+        }
+
+        /* ================= NAVBAR ================= */
+        nav {
+            background: white;
+            padding: 1.1rem 5%;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
             display: flex;
-            gap: 1.5rem;
+            justify-content: space-between;
             align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
 
-        .icon-btn {
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .menu-toggle {
             background: none;
             border: none;
             cursor: pointer;
-            font-size: 1.4rem;
+            font-size: 1.5rem;
             color: #333;
+            padding: 0.5rem;
+            margin-right: 1rem;
             transition: color 0.3s;
+        }
+
+        .menu-toggle:hover {
+            color: #FF6B35;
+        }
+
+        .logo h1 {
+            color: #FF6B35;
+            font-size: 1.5rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #FF6B35;
+        }
+
+        .nav-icons {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
             position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            background: #fff;
+            border: 2px solid #f0f0f0;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 1.4rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
         }
 
         .icon-btn:hover {
+            background: #fff5f2;
+            border-color: #FF6B35;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.2);
+        }
+
+        .icon-btn.active {
+            background: #fff2ec;
+            border-color: #FF6B35;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: linear-gradient(135deg, #FF6B35 0%, #ff8555 100%);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            min-width: 20px;
+            height: 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 6px;
+            border: 2px solid white;
+            box-shadow: 0 2px 6px rgba(255, 107, 53, 0.4);
+        }
+
+        .cart-count.empty {
+            display: none;
+        }
+
+        /* Sidebar */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 998;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -350px;
+            width: 350px;
+            height: 100%;
+            background: white;
+            box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+            transition: left 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-header {
+            padding: 2rem;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        .sidebar-logo {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1rem;
+        }
+
+        .sidebar-logo img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+        }
+
+        .sidebar-title {
             color: #FF6B35;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .sidebar-subtitle {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .sidebar-menu {
+            padding: 8px 0;
+        }
+
+        .sidebar-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 22px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            color: #333;
+            border-radius: 12px;
+            margin: 6px 12px;
+            transition: all 0.25s ease;
+        }
+
+        .sidebar-menu-item i {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+            color: #ff6b35;
+        }
+
+        .sidebar-menu-item:hover {
+            background: #fff2ec;
+            color: #ff6b35;
+            transform: translateX(4px);
+        }
+
+        .sidebar-menu-item.active {
+            background: #ff6b35;
+            color: #fff;
+        }
+
+        .sidebar-menu-item.active i {
+            color: #fff;
+        }
+
+        .theme-section {
+            padding: 16px 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .theme-section h3 {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 12px;
+        }
+
+        .theme-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .theme-btn {
+            flex: 1;
+            padding: 10px 0;
+            border-radius: 12px;
+            border: 1px solid #e5e5e5;
+            background: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .theme-btn:hover {
+            background: #fff2ec;
+            border-color: #ff6b35;
+        }
+
+        .logout-section {
+            padding: 20px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 30px;
+            border: none;
+            background: #ff6b35;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .logout-btn:hover {
+            background: #e55a2b;
+            transform: translateY(-2px);
+        }
+
+        .app-version {
+            text-align: center;
+            padding: 1rem;
+            color: #999;
+            font-size: 0.85rem;
         }
 
         /* Main Content */
@@ -446,6 +800,61 @@
             line-height: 1.5;
         }
 
+        /* Footer */
+        footer {
+            background: #2d2d2d;
+            color: #e0e0e0;
+            padding: 3rem 5%;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h4 {
+            color: #FF6B35;
+            margin-bottom: 1rem;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a {
+            color: #e0e0e0;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: #FF6B35;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid #444;
+        }
+
+        @media (max-width: 1200px) {
+            .nav-links {
+                display: none;
+            }
+
+            .sidebar {
+                width: 300px;
+                left: -300px;
+            }
+        }
+
         @media (max-width: 1024px) {
             .booking-grid {
                 grid-template-columns: 1fr;
@@ -488,43 +897,82 @@
             .time-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
-
-            .nav-links {
-                display: none;
-            }
         }
     </style>
 </head>
 
 <body>
-    <!-- Header -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <img src="images/LOGO.png" alt="MOJI FOOD Logo">
+            </div>
+            <h2 class="sidebar-title">MOJI FOOD</h2>
+            <p class="sidebar-subtitle">Delivery For Customer</p>
+        </div>
+
+        <div class="sidebar-menu">
+            <a href="/account.html" class="sidebar-menu-item">
+                <i class="fa-regular fa-user"></i>
+                <span>Account</span>
+            </a>
+            <a href="/calendar.html" class="sidebar-menu-item ">
+                <i class="fa-regular fa-calendar"></i>
+                <span>Calendar</span>
+            </a>
+            <a href="https://t.me/Chou_moji" class="sidebar-menu-item">
+                <i class="fa-solid fa-phone"></i>
+                <span>Contact</span>
+            </a>
+            <a href="https://www.google.com/maps/place/ACLEDA+University+of+Business/@11.6290239,104.8492714,15z"
+                class="sidebar-menu-item">
+                <i class="fa-solid fa-location-dot"></i>
+                <span>Location</span>
+            </a>
+        </div>
+
+        <div class="theme-section">
+            <h3>Theme</h3>
+            <div class="theme-row">
+                <button onclick="setTheme('light')" class="theme-btn">☀️ <span>Light</span></button>
+                <button onclick="setTheme('dark')" class="theme-btn">🌙 <span>Dark</span></button>
+                <button onclick="setTheme('system')" class="theme-btn">⚙️ <span>System</span></button>
+            </div>
+        </div>
+
+        <div class="logout-section">
+            <button class="logout-btn" onclick="logout()">Logout <span>↗️</span></button>
+        </div>
+
+        <div class="app-version">
+            <p><strong>App Version:</strong> V 1.0.0</p>
+            <p>Developed by Team 5</p>
+        </div>
+    </div>
+
     <nav>
         <div class="logo-section">
+            <button class="menu-toggle" id="menuToggle">☰</button>
             <div class="logo">
                 <h1>MOJI FOOD</h1>
                 <p>Delivery For Customer</p>
             </div>
             <ul class="nav-links">
-                <li><a href="#home">Home</a></li>
+                <li><a href="/index.html">Home</a></li>
                 <li><a href="/menu.html">Menu</a></li>
-                <li><a href="/search.html">search</a></li>
-                <li><a href="/account.html">account</a></li>
+                <li><a href="/search.html">Search</a></li>
+                <li><a href="/account.html">Account</a></li>
             </ul>
         </div>
+
         <div class="nav-icons">
-            <button class="icon-btn" id="wishlistBtn">
-                ♥
-            </button>
-            <button class="icon-btn" id="calendarBtn">
-                📅
-            </button>
-            <button class="icon-btn" id="cartBtn">
-                🛒
-                <span class="cart-count">0</span>
-            </button>
+            <a href="/favorite.html" class="icon-btn">❤️<span class="cart-count" id="favCount">0</span></a>
+            <a href="/user_info.html" class="icon-btn active">📅</a>
+            <a href="/cart.html" class="icon-btn">🛒<span class="cart-count" id="cartCount">0</span></a>
         </div>
     </nav>
-    </header>
 
     <!-- Main Content -->
     <div class="main-content">
@@ -608,7 +1056,6 @@
                 <!-- Order Details (if from product page) -->
                 <div id="orderDetails" style="display:none;"></div>
 
-
                 <div class="summary-item">
                     <span class="summary-label">Number of Guests</span>
                     <span class="summary-value" id="summaryGuests">4 persons</span>
@@ -664,107 +1111,264 @@
         </div>
     </div>
 
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>MOJI FOOD</h4>
+                <p>Delivering fresh and healthy food to your doorstep.</p>
+                <p>📞 000 123 456 789</p>
+                <p>📧 info@mojifood.com</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="/index.html">Home</a></li>
+                    <li><a href="/menu.html">Menu</a></li>
+                    <li><a href="/search.html">Search</a></li>
+                    <li><a href="/account.html">Account</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Customer Service</h4>
+                <ul>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Shipping Info</a></li>
+                    <li><a href="#">Returns</a></li>
+                    <li><a href="#">Track Order</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Follow Us</h4>
+                <ul>
+                    <li><a href="#">Facebook</a></li>
+                    <li><a href="#">Instagram</a></li>
+                    <li><a href="#">Twitter</a></li>
+                    <li><a href="#">YouTube</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 MOJI FOOD. All rights reserved.</p>
+        </div>
+    </footer>
+
     <script>
+        const API_BASE = "https://lychou19.pythonanywhere.com/api";
+
         let guests = 4;
-        const today = new Date();
         let selectedDate = null;
         let selectedDateText = null;
         let selectedTime = null;
+        let apiCart = [];
 
-        /* ===============================
-        GENERATE DYNAMIC DATES
-        ================================ */
+        /* ================= THEME ================= */
+        function setTheme(theme) {
+            if (theme === 'dark') {
+                document.body.classList.add('dark-theme');
+                localStorage.setItem('theme', 'dark');
+            } else if (theme === 'light') {
+                document.body.classList.remove('dark-theme');
+                localStorage.setItem('theme', 'light');
+            } else if (theme === 'system') {
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (prefersDark) {
+                    document.body.classList.add('dark-theme');
+                } else {
+                    document.body.classList.remove('dark-theme');
+                }
+                localStorage.setItem('theme', 'system');
+            }
+        }
+
+        /* ================= SIDEBAR ================= */
+        const menuToggle = document.getElementById("menuToggle");
+        const sidebar = document.getElementById("sidebar");
+        const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+        menuToggle.addEventListener("click", () => {
+            sidebar.classList.toggle("active");
+            sidebarOverlay.classList.toggle("active");
+        });
+
+        sidebarOverlay.addEventListener("click", () => {
+            sidebar.classList.remove("active");
+            sidebarOverlay.classList.remove("active");
+        });
+
+        /* ================= LOGOUT ================= */
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.clear();
+                sessionStorage.clear();
+                window.location.href = '/login.html';
+            }
+        }
+
+        /* ================= AUTH ================= */
+        function getToken() {
+            return localStorage.getItem("access") ||
+                localStorage.getItem("access_token");
+        }
+
+        /* ================= LOAD PAGE ================= */
+        document.addEventListener("DOMContentLoaded", async () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            setTheme(savedTheme);
+            generateDateCards();
+            await loadCartFromAPI();
+            updateCartCount();
+            updateFavCount();
+        });
+
+        /* ================= LOAD CART FROM API ================= */
+        async function loadCartFromAPI() {
+            const token = getToken();
+            if (!token) return;
+
+            try {
+                const res = await fetch(`${API_BASE}/carts/`, {
+                    headers: { "Authorization": "Bearer " + token }
+                });
+
+                if (!res.ok) return;
+
+                const cart = await res.json();
+                apiCart = cart;
+
+                if (cart.length === 0) return;
+
+                const orderDetails = document.getElementById("orderDetails");
+                orderDetails.innerHTML = "";
+                orderDetails.style.display = "block";
+
+                cart.forEach(item => {
+                    const product = item.product;
+                    const qty = item.quantity;
+
+                    const div = document.createElement("div");
+                    div.className = "order-details";
+                    div.innerHTML = `
+                        <img class="order-image" src="${product.image}" alt="">
+                        <div class="order-info">
+                            <h4>${product.name}</h4>
+                            <div class="order-meta">
+                                $${product.price} • Qty: ${qty}
+                            </div>
+                        </div>
+                    `;
+                    orderDetails.appendChild(div);
+                });
+
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        /* ================= GENERATE DATES ================= */
         function generateDateCards() {
             const dateGrid = document.getElementById('dateGrid');
             dateGrid.innerHTML = '';
 
-            const daysToShow = 14; // Show next 14 days
+            const today = new Date();
+            const daysToShow = 14;
 
             for (let i = 0; i < daysToShow; i++) {
                 const date = new Date(today);
                 date.setDate(today.getDate() + i);
 
-                const dayName = i === 0 ? 'Today' : 
-                               i === 1 ? 'Tomorrow' : 
-                               date.toLocaleDateString('en-US', { weekday: 'short' });
-                
+                const dayName = i === 0 ? 'Today' :
+                    i === 1 ? 'Tomorrow' :
+                        date.toLocaleDateString('en-US', { weekday: 'short' });
+
                 const dayNumber = date.getDate();
                 const monthName = date.toLocaleDateString('en-US', { month: 'short' });
                 const dateString = date.toISOString().split('T')[0];
 
-                const dateCard = document.createElement('div');
-                dateCard.className = 'date-card';
+                const card = document.createElement('div');
+                card.className = 'date-card';
+                card.dataset.date = dateString;
+
                 if (i === 0) {
-                    dateCard.classList.add('selected');
+                    card.classList.add('selected');
                     selectedDate = dateString;
                     selectedDateText = `${dayName}, ${monthName} ${dayNumber}`;
                     document.getElementById('summaryDate').textContent = selectedDateText;
                 }
-                dateCard.dataset.date = dateString;
-                dateCard.innerHTML = `
+
+                card.innerHTML = `
                     <div class="date-day">${dayName}</div>
                     <div class="date-number">${dayNumber}</div>
                     <div class="date-month">${monthName}</div>
                 `;
 
-                dateCard.addEventListener('click', function() {
-                    document.querySelectorAll('.date-card').forEach(c => c.classList.remove('selected'));
-                    this.classList.add('selected');
-                    selectedDate = this.dataset.date;
+                card.addEventListener('click', () => {
+                    document.querySelectorAll('.date-card')
+                        .forEach(c => c.classList.remove('selected'));
 
-                    const day = this.querySelector('.date-day').textContent;
-                    const number = this.querySelector('.date-number').textContent;
-                    const month = this.querySelector('.date-month').textContent;
-                    selectedDateText = `${day}, ${month} ${number}`;
+                    card.classList.add('selected');
+                    selectedDate = dateString;
+                    selectedDateText = `${dayName}, ${monthName} ${dayNumber}`;
 
-                    document.getElementById('summaryDate').textContent = selectedDateText;
+                    document.getElementById('summaryDate').textContent =
+                        selectedDateText;
+
                     updateConfirmButton();
                 });
 
-                dateGrid.appendChild(dateCard);
+                dateGrid.appendChild(card);
             }
 
             updateConfirmButton();
         }
 
-        /* ===============================
-        LOAD CART INTO BOOKING SUMMARY
-        ================================ */
-        document.addEventListener("DOMContentLoaded", () => {
-            // Generate dates on page load
-            generateDateCards();
+        /* ================= GUEST COUNTER ================= */
+        function updateGuests(change) {
+            guests = Math.max(1, Math.min(20, guests + change));
 
-            // Load cart items
-            const cart = JSON.parse(localStorage.getItem("cart")) || [];
+            document.getElementById('guestCount').textContent = guests;
+            document.getElementById('summaryGuests').textContent =
+                guests + (guests > 1 ? " persons" : " person");
 
-            if (cart.length === 0) return;
+            updateConfirmButton();
+        }
 
-            const orderDetails = document.getElementById("orderDetails");
-            orderDetails.innerHTML = "";
-            orderDetails.style.display = "block";
+        /* ================= TIME SELECT ================= */
+        document.querySelectorAll('.time-card').forEach(card => {
+            if (!card.classList.contains('unavailable')) {
+                card.addEventListener('click', () => {
+                    document.querySelectorAll('.time-card')
+                        .forEach(c => c.classList.remove('selected'));
 
-            cart.forEach(item => {
-                const div = document.createElement("div");
-                div.className = "order-details";
-                div.innerHTML = `
-            <img class="order-image" src="${item.image}" alt="">
-            <div class="order-info">
-                <h4>${item.name}</h4>
-                <div class="order-meta">
-                    $${item.price} • Qty: ${item.quantity}
-                </div>
-            </div>
-        `;
-                orderDetails.appendChild(div);
-            });
+                    card.classList.add('selected');
+                    selectedTime = card.dataset.time;
+
+                    const summaryTime =
+                        document.getElementById('summaryTime');
+
+                    summaryTime.textContent = card.textContent;
+                    summaryTime.classList.remove('empty');
+
+                    updateConfirmButton();
+                });
+            }
         });
 
-        /* ===============================
-        CONFIRM BOOKING
-        ================================ */
+        /* ================= ENABLE BUTTON ================= */
+        function updateConfirmButton() {
+            const btn = document.getElementById('confirmBtn');
+            btn.disabled = !(selectedDate && selectedTime && guests > 0);
+        }
+
+        /* ================= CONFIRM BOOKING ================= */
         function confirmBooking() {
+            if (!getToken()) {
+                alert("Please login first");
+                window.location.href = "login.html";
+                return;
+            }
+
             if (!selectedTime) {
-                alert("Please select a time");
+                alert("Please select time");
                 return;
             }
 
@@ -773,51 +1377,46 @@
                 date: selectedDate,
                 dateText: selectedDateText,
                 time: selectedTime,
-                timeText: document.getElementById("summaryTime").textContent,
-                cart: JSON.parse(localStorage.getItem("cart")) || [],
+                cart: apiCart,
                 note: document.getElementById("specialRequests").value
             };
 
-            /* ✅ IMPORTANT: USE finalBooking */
-            sessionStorage.setItem("finalBooking", JSON.stringify(bookingData));
+            sessionStorage.setItem(
+                "finalBooking",
+                JSON.stringify(bookingData)
+            );
 
             window.location.href = "select_table.html";
         }
 
-        function updateGuests(change) {
-            guests = Math.max(1, Math.min(20, guests + change));
-            document.getElementById('guestCount').textContent = guests;
-            document.getElementById('summaryGuests').textContent = guests + ' person' + (guests > 1 ? 's' : '');
-            updateConfirmButton();
+        /* ================= CART & FAV COUNT ================= */
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const count = cart.reduce((total, item) => total + (item.quantity || 1), 0);
+            const cartCountEl = document.getElementById("cartCount");
+            if (cartCountEl) {
+                cartCountEl.textContent = count;
+                if (count === 0) cartCountEl.classList.add('empty');
+                else cartCountEl.classList.remove('empty');
+            }
         }
 
-        // Time selection
-        const timeCards = document.querySelectorAll('.time-card');
-        timeCards.forEach(card => {
-            if (!card.classList.contains('unavailable')) {
-                card.addEventListener('click', function () {
-                    timeCards.forEach(c => c.classList.remove('selected'));
-                    this.classList.add('selected');
-                    selectedTime = this.dataset.time;
-
-                    const summaryTime = document.getElementById('summaryTime');
-                    summaryTime.textContent = this.textContent;
-                    summaryTime.classList.remove('empty');
-
-                    updateConfirmButton();
-                });
+        function updateFavCount() {
+            const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+            const favCountEl = document.getElementById("favCount");
+            if (favCountEl) {
+                favCountEl.textContent = favorites.length;
+                if (favorites.length === 0) favCountEl.classList.add('empty');
+                else favCountEl.classList.remove('empty');
             }
+        }
+
+        window.addEventListener('storage', () => {
+            updateCartCount();
+            updateFavCount();
         });
-
-        function updateConfirmButton() {
-            const confirmBtn = document.getElementById('confirmBtn');
-            if (selectedDate && selectedTime && guests > 0) {
-                confirmBtn.disabled = false;
-            } else {
-                confirmBtn.disabled = true;
-            }
-        }
     </script>
+
 </body>
 
 </html>

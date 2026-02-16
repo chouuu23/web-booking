@@ -1,187 +1,1181 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Receipt - MOJI FOOD</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/images/favicon.ico">
+    <link rel="stylesheet" href="static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-<style>
-body{
-  font-family:"Segoe UI",sans-serif;
-  background:#f4f6f9;
-  display:flex;
-  justify-content:center;
-  padding:20px;
-}
-.container{
-  width:100%;
-  max-width:420px;
-  background:white;
-  border-radius:16px;
-  padding:20px;
-  box-shadow:0 8px 25px rgba(0,0,0,0.08);
-}
-h2{
-  text-align:center;
-  color:#e97a42;
-  margin-bottom:15px;
-}
-.section-title{
-  margin-top:15px;
-  font-weight:bold;
-  border-bottom:1px solid #eee;
-  padding-bottom:5px;
-}
-.item{
-  display:flex;
-  justify-content:space-between;
-  margin:6px 0;
-  font-size:14px;
-}
-.summary{
-  margin-top:10px;
-  border-top:1px solid #eee;
-  padding-top:10px;
-}
-.total{
-  font-weight:bold;
-  font-size:16px;
-}
-button{
-  width:100%;
-  padding:12px;
-  margin-top:20px;
-  border:none;
-  background:#e97a42;
-  color:white;
-  border-radius:10px;
-  cursor:pointer;
-}
-button:hover{
-  opacity:0.9;
-}
-</style>
+    <title>Order Receipt - MOJI FOOD</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* ================= NAVBAR STYLES ================= */
+        nav {
+            background: white;
+            padding: 1rem 5%;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .logo h1 {
+            color: #FF6B35;
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #FF6B35;
+        }
+
+        /* ================= IMPROVED NAV ICONS ================= */
+        .nav-icons {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            background: #fff;
+            border: 2px solid #f0f0f0;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 1.4rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .icon-btn:hover {
+            background: #fff5f2;
+            border-color: #FF6B35;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.2);
+        }
+
+        .icon-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Cart count badge */
+        .cart-count {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: linear-gradient(135deg, #FF6B35 0%, #ff8555 100%);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            min-width: 20px;
+            height: 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 6px;
+            border: 2px solid white;
+            box-shadow: 0 2px 6px rgba(255, 107, 53, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .cart-count.empty {
+            display: none;
+        }
+
+        /* Icon button variants */
+        .icon-btn.favorite-btn {
+            color: #FF6B35;
+        }
+
+        .icon-btn.calendar-btn {
+            color: #4A90E2;
+        }
+
+        .icon-btn.cart-btn {
+            color: #FF6B35;
+        }
+
+        .icon-btn.favorite-btn:hover {
+            animation: heartbeat 0.6s ease;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: scale(1) translateY(-2px);
+            }
+            25% {
+                transform: scale(1.15) translateY(-2px);
+            }
+            50% {
+                transform: scale(1) translateY(-2px);
+            }
+        }
+
+        .icon-btn.cart-btn:hover {
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% {
+                transform: translateX(0) translateY(-2px);
+            }
+            25% {
+                transform: translateX(-4px) translateY(-2px);
+            }
+            75% {
+                transform: translateX(4px) translateY(-2px);
+            }
+        }
+
+        /* Tooltip */
+        .icon-btn::before {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: -35px;
+            left: 50%;
+            transform: translateX(-50%) scale(0);
+            background: #333;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            font-weight: 500;
+        }
+
+        .icon-btn::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%) scale(0);
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-bottom: 6px solid #333;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .icon-btn:hover::before,
+        .icon-btn:hover::after {
+            transform: translateX(-50%) scale(1);
+            opacity: 1;
+        }
+
+        /* Dark Theme */
+        body.dark-theme {
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        body.dark-theme nav {
+            background: #2d2d2d;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        body.dark-theme .icon-btn {
+            background: #3a3a3a;
+            border-color: #444;
+        }
+
+        body.dark-theme .icon-btn:hover {
+            background: #4a4a4a;
+            border-color: #FF6B35;
+        }
+
+        body.dark-theme .nav-links a {
+            color: #e0e0e0;
+        }
+
+        body.dark-theme .receipt-container {
+            background: #2d2d2d;
+        }
+
+        body.dark-theme .receipt-header {
+            background: linear-gradient(135deg, #2d2d2d 0%, #3a3a3a 100%);
+        }
+
+        body.dark-theme .section-title {
+            color: #e0e0e0;
+            border-bottom-color: #444;
+        }
+
+        body.dark-theme .item-row {
+            border-bottom-color: #444;
+        }
+
+        body.dark-theme .summary-section {
+            background: #1a1a1a;
+        }
+
+        body.dark-theme .sidebar {
+            background: #2d2d2d;
+        }
+
+        body.dark-theme .sidebar-header {
+            border-bottom-color: #444;
+        }
+
+        body.dark-theme .sidebar-menu-item {
+            color: #e0e0e0;
+        }
+
+        body.dark-theme .sidebar-menu-item:hover {
+            background: #3a3a3a;
+        }
+
+        body.dark-theme .theme-section {
+            border-top-color: #444;
+        }
+
+        body.dark-theme .theme-btn {
+            background: #3a3a3a;
+            border-color: #444;
+            color: #e0e0e0;
+        }
+
+        body.dark-theme .theme-btn:hover {
+            background: #4a4a4a;
+        }
+
+        /* Sidebar Overlay */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 998;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -350px;
+            width: 350px;
+            height: 100%;
+            background: white;
+            box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+            transition: left 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-header {
+            padding: 2rem;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        .sidebar-logo {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1rem;
+        }
+
+        .sidebar-logo img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+        }
+
+        .sidebar-title {
+            color: #FF6B35;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-subtitle {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .sidebar-menu {
+            padding: 8px 0;
+        }
+
+        .sidebar-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 22px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            color: #333;
+            border-radius: 12px;
+            margin: 6px 12px;
+            transition: all 0.25s ease;
+        }
+
+        .sidebar-menu-item i {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+            color: #ff6b35;
+        }
+
+        .sidebar-menu-item:hover {
+            background: #fff2ec;
+            color: #ff6b35;
+            transform: translateX(4px);
+        }
+
+        .sidebar-menu-item.active {
+            background: #ff6b35;
+            color: #fff;
+        }
+
+        .sidebar-menu-item.active i {
+            color: #fff;
+        }
+
+        .theme-section {
+            padding: 16px 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .theme-section h3 {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 12px;
+        }
+
+        .theme-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .theme-btn {
+            flex: 1;
+            padding: 10px 0;
+            border-radius: 12px;
+            border: 1px solid #e5e5e5;
+            background: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .theme-btn:hover {
+            background: #fff2ec;
+            border-color: #ff6b35;
+        }
+
+        .theme-btn span {
+            font-size: 13px;
+        }
+
+        .logout-section {
+            padding: 20px;
+        }
+
+        .logout-icon {
+            width: 18px;
+            height: 18px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 30px;
+            border: none;
+            background: #ff6b35;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .logout-btn:hover {
+            background: #e55a2b;
+            box-shadow: 0 6px 18px rgba(255, 107, 53, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .app-version {
+            text-align: center;
+            padding: 1rem;
+            color: #999;
+            font-size: 0.85rem;
+        }
+
+        .app-version p {
+            margin: 0.25rem 0;
+        }
+
+        .app-version strong {
+            color: #666;
+        }
+
+        /* Menu Toggle Button */
+        .menu-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: #333;
+            padding: 0.5rem;
+            margin-right: 1rem;
+            transition: color 0.3s;
+        }
+
+        .menu-toggle:hover {
+            color: #FF6B35;
+        }
+
+        body.dark-theme .menu-toggle {
+            color: #e0e0e0;
+        }
+
+        /* Container */
+        .container {
+            max-width: 600px;
+            margin: 3rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Receipt Container */
+        .receipt-container {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Receipt Header */
+        .receipt-header {
+            background: linear-gradient(135deg, #FF6B35 0%, #ff9a4d 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        .receipt-header h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .receipt-header p {
+            opacity: 0.95;
+            font-size: 1.1rem;
+        }
+
+        .order-id {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            display: inline-block;
+            margin-top: 1rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #333;
+            margin: 2rem 0 1rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Info Section */
+        .info-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        /* Items Section */
+        .items-section {
+            margin: 1.5rem 0;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s;
+        }
+
+        .item-row:hover {
+            background: #fff2ec;
+        }
+
+        .item-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .item-quantity {
+            color: #666;
+            font-size: 0.9rem;
+            margin-left: 0.5rem;
+        }
+
+        .item-price {
+            color: #FF6B35;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* Summary Section */
+        .summary-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #fff 100%);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            font-size: 1rem;
+        }
+
+        .summary-row.subtotal {
+            color: #666;
+        }
+
+        .summary-row.delivery {
+            color: #666;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 1rem;
+        }
+
+        .summary-row.total {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #FF6B35;
+            padding-top: 1rem;
+        }
+
+        /* Payment Button */
+        .payment-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #FF6B35 0%, #ff9a4d 100%);
+            color: white;
+            border: none;
+            padding: 1.3rem;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 2rem;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        .payment-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        /* Back Button */
+        .back-btn {
+            width: 100%;
+            background: transparent;
+            color: #666;
+            border: 2px solid #e0e0e0;
+            padding: 1rem;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .back-btn:hover {
+            border-color: #FF6B35;
+            color: #FF6B35;
+        }
+
+        /* Footer */
+        footer {
+            background: #2d2d2d;
+            color: #e0e0e0;
+            padding: 3rem 5%;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h4 {
+            color: #FF6B35;
+            margin-bottom: 1rem;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a {
+            color: #e0e0e0;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: #FF6B35;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid #444;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .nav-links {
+                display: none;
+            }
+
+            .sidebar {
+                width: 300px;
+                left: -300px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-icons {
+                gap: 0.25rem;
+            }
+
+            .icon-btn {
+                width: 42px;
+                height: 42px;
+                font-size: 1.2rem;
+            }
+
+            .receipt-container {
+                padding: 1.5rem;
+            }
+
+            .receipt-header h2 {
+                font-size: 1.5rem;
+            }
+
+            .container {
+                padding: 0 0.5rem;
+            }
+        }
+    </style>
 </head>
 <body>
+    <!-- ===== SIDEBAR OVERLAY ===== -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-<div class="container">
-  <h2>MOJI FOOD</h2>
-  <div id="content"></div>
-  <button onclick="goToPayment()">Proceed to Payment</button>
-</div>
+    <!-- ===== SIDEBAR ===== -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <img src="https://img.icons8.com/emoji/96/000000/cook-emoji.png" alt="MOJI FOOD Logo">
+            </div>
+            <h2 class="sidebar-title">MOJI FOOD</h2>
+            <p class="sidebar-subtitle">Delivery For Customer</p>
+        </div>
 
-<script>
+        <div class="sidebar-menu">
+            <a href="/account.html" class="sidebar-menu-item">
+                <i class="fa-regular fa-user"></i>
+                <span>Account</span>
+            </a>
 
-/* ================= LOAD ORDER DATA ================= */
+            <a href="/calendar.html" class="sidebar-menu-item">
+                <i class="fa-regular fa-calendar"></i>
+                <span>Calendar</span>
+            </a>
 
-let raw = sessionStorage.getItem("finalBooking");
+            <a href="https://t.me/Chou_moji" class="sidebar-menu-item">
+                <i class="fa-solid fa-phone"></i>
+                <span>Contact</span>
+            </a>
 
-if (!raw) {
-  raw = sessionStorage.getItem("finalOrder");
-}
+            <a href="https://www.google.com/maps/place/ACLEDA+University+of+Business/@11.6290239,104.8492714,15z/data=!4m6!3m5!1s0x3109527b5a6c6599:0x947e61c3ff00c21d!8m2!3d11.6290212!4d104.8570103!16s%2Fg%2F11c5s72vjq?entry=ttu&g_ep=EgoyMDI2MDIxMS4wIKXMDSoASAFQAw%3D%3D"
+                class="sidebar-menu-item">
+                <i class="fa-solid fa-location-dot"></i>
+                <span>Location</span>
+            </a>
+        </div>
 
-if (!raw) {
-  alert("No order found");
-  window.location.href = "cart.html";
-}
+        <div class="theme-section">
+            <h3>Theme</h3>
+            <div class="theme-row">
+                <button onclick="setTheme('light')" class="theme-btn">
+                    ☀️ <span>Light</span>
+                </button>
+                <button onclick="setTheme('dark')" class="theme-btn">
+                    🌙 <span>Dark</span>
+                </button>
+                <button onclick="setTheme('system')" class="theme-btn">
+                    ⚙️ <span>System</span>
+                </button>
+            </div>
+        </div>
 
-const orderData = JSON.parse(raw);
+        <div class="logout-section">
+            <button class="logout-btn" onclick="logout()">
+                <svg class="logout-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+                    <path d="M15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M10 17l5-5-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <path d="M15 12H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+                Logout
+            </button>
+        </div>
 
-/* ================= EXTRACT DATA ================= */
-
-const bookingId = orderData.booking_id || "N/A";
-const userName  = orderData.name || "N/A";
-const phone     = orderData.phone || "N/A";
-const address   = orderData.address || "N/A";
-const cart      = orderData.cart || [];
-
-/* ================= CALCULATE TOTAL ================= */
-
-let subtotal = 0;
-let itemsHTML = "";
-
-cart.forEach(item => {
-
-  const qty   = Number(item.quantity) || Number(item.qty) || 1;
-  const price = Number(item.price) || 0;
-
-  subtotal += qty * price;
-
-  itemsHTML += `
-    <div class="item">
-      <span>${item.name} x${qty}</span>
-      <span>$${(price * qty).toFixed(2)}</span>
+        <div class="app-version">
+            <p><strong>App Version:</strong> V 1.0.0</p>
+            <p>Developed by Team 5</p>
+        </div>
     </div>
-  `;
-});
 
-const deliveryFee = 1.50;
-const total = subtotal + deliveryFee;
+    <!-- ================= NAVBAR ================= -->
+    <nav>
+        <div class="logo-section">
+            <button class="menu-toggle" id="menuToggle">☰</button>
+            <div class="logo">
+                <h1>MOJI FOOD</h1>
+                <p>Delivery For Customer</p>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/menu.html">Menu</a></li>
+                <li><a href="/search.html">Search</a></li>
+                <li><a href="/account.html">Account</a></li>
+            </ul>
+        </div>
 
-/* ================= SAVE UPDATED TOTAL ================= */
-/* This ensures QR page uses same total */
+        <!-- ================= IMPROVED NAV ICONS ================= -->
+        <div class="nav-icons">
+            <a href="/favorite.html" class="icon-btn favorite-btn" data-tooltip="Favorites">
+                ❤️
+                <span class="cart-count" id="favoriteCount">0</span>
+            </a>
 
-orderData.totalAmount = total;
-sessionStorage.setItem("finalBooking", JSON.stringify(orderData));
+            <a href="/user_info.html" class="icon-btn calendar-btn" data-tooltip="Schedule">
+                📅
+            </a>
 
-/* ================= RENDER RECEIPT ================= */
+            <a href="/cart.html" class="icon-btn cart-btn" data-tooltip="Cart">
+                🛒
+                <span class="cart-count" id="cartCount">0</span>
+            </a>
+        </div>
+    </nav>
 
-document.getElementById("content").innerHTML = `
+    <!-- Main Content -->
+    <div class="container">
+        <div class="receipt-container">
+            <div class="receipt-header">
+                <h2>🧾 Order Receipt</h2>
+                <p>Thank you for your order!</p>
+                <div class="order-id" id="orderIdDisplay"></div>
+            </div>
 
-  <div class="section-title">Booking Information</div>
+            <div id="receiptContent"></div>
 
-  <div class="item">
-    <span>Booking ID</span>
-    <span>#${bookingId}</span>
-  </div>
+            <button class="payment-btn" onclick="goToPayment()">
+                💳 Proceed to Payment
+            </button>
 
-  <div class="item">
-    <span>Name</span>
-    <span>${userName}</span>
-  </div>
-
-  <div class="item">
-    <span>Phone</span>
-    <span>${phone}</span>
-  </div>
-
-  <div class="item">
-    <span>Address</span>
-    <span>${address}</span>
-  </div>
-
-  <div class="section-title">Food Items</div>
-
-  ${itemsHTML || "<div class='item'>No items selected</div>"}
-
-  <div class="summary">
-    <div class="item">
-      <span>Subtotal</span>
-      <span>$${subtotal.toFixed(2)}</span>
+            <button class="back-btn" onclick="window.history.back()">
+                ← Go Back
+            </button>
+        </div>
     </div>
-    <div class="item">
-      <span>Delivery</span>
-      <span>$${deliveryFee.toFixed(2)}</span>
-    </div>
-    <div class="item total">
-      <span>Total</span>
-      <span>$${total.toFixed(2)}</span>
-    </div>
-  </div>
-`;
 
-/* ================= ROUTE TO PAYMENT ================= */
+    <!-- ================= FOOTER ================= -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>MOJI FOOD</h4>
+                <p>Delivering fresh and healthy food to your doorstep.</p>
+                <p>📞 000 123 456 789</p>
+                <p>📧 info@mojifood.com</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="/index.html">Home</a></li>
+                    <li><a href="/menu.html">Menu</a></li>
+                    <li><a href="/search.html">Search</a></li>
+                    <li><a href="/account.html">Account</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Customer Service</h4>
+                <ul>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Shipping Info</a></li>
+                    <li><a href="#">Returns</a></li>
+                    <li><a href="#">Track Order</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Follow Us</h4>
+                <ul>
+                    <li><a href="#">Facebook</a></li>
+                    <li><a href="#">Instagram</a></li>
+                    <li><a href="#">Twitter</a></li>
+                    <li><a href="#">YouTube</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 MOJI FOOD. All rights reserved.</p>
+        </div>
+    </footer>
 
-function goToPayment(){
-  if (bookingId === "N/A") {
-    alert("Booking ID missing");
-    return;
-  }
+    <!-- ================= SCRIPTS ================= -->
+    <script>
+        /* ================= SIDEBAR FUNCTIONALITY ================= */
+        const menuToggle = document.getElementById("menuToggle");
+        const sidebar = document.getElementById("sidebar");
+        const sidebarOverlay = document.getElementById("sidebarOverlay");
 
-  window.location.href = `qr_payment.html?booking_id=${bookingId}`;
-}
+        menuToggle.addEventListener("click", () => {
+            sidebar.classList.toggle("active");
+            sidebarOverlay.classList.toggle("active");
+        });
 
-</script>
+        sidebarOverlay.addEventListener("click", () => {
+            sidebar.classList.remove("active");
+            sidebarOverlay.classList.remove("active");
+        });
+
+        /* ================= THEME SWITCHING ================= */
+        function setTheme(theme) {
+            if (theme === 'dark') {
+                document.body.classList.add('dark-theme');
+                localStorage.setItem('theme', 'dark');
+            } else if (theme === 'light') {
+                document.body.classList.remove('dark-theme');
+                localStorage.setItem('theme', 'light');
+            } else if (theme === 'system') {
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (prefersDark) {
+                    document.body.classList.add('dark-theme');
+                } else {
+                    document.body.classList.remove('dark-theme');
+                }
+                localStorage.setItem('theme', 'system');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            setTheme(savedTheme);
+            loadReceipt();
+            updateCartCounts();
+        });
+
+        /* ================= LOGOUT ================= */
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.clear();
+                sessionStorage.clear();
+                window.location.href = '/login.html';
+            }
+        }
+
+        /* ================= UPDATE CART COUNTS ================= */
+        function updateCartCounts() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+
+            const cartCount = cart.reduce((total, item) => total + (item.quantity || 1), 0);
+            const cartCountElement = document.getElementById('cartCount');
+            if (cartCountElement) {
+                cartCountElement.textContent = cartCount;
+                if (cartCount === 0) {
+                    cartCountElement.classList.add('empty');
+                } else {
+                    cartCountElement.classList.remove('empty');
+                }
+            }
+
+            const favoriteCountElement = document.getElementById('favoriteCount');
+            if (favoriteCountElement) {
+                favoriteCountElement.textContent = favorites.length;
+                if (favorites.length === 0) {
+                    favoriteCountElement.classList.add('empty');
+                } else {
+                    favoriteCountElement.classList.remove('empty');
+                }
+            }
+        }
+
+        window.addEventListener('storage', updateCartCounts);
+
+        /* ================= LOAD RECEIPT ================= */
+        function loadReceipt() {
+            let raw = sessionStorage.getItem("finalBooking");
+
+            if (!raw) {
+                alert("No order found");
+                window.location.href = "cart.html";
+                return;
+            }
+
+            const orderData = JSON.parse(raw);
+
+            // Extract data
+            const bookingId = orderData.booking_id || "N/A";
+            const userName = orderData.name || "N/A";
+            const phone = orderData.phone || "N/A";
+            const address = orderData.address || "N/A";
+            const cart = orderData.cart || [];
+
+            // Display Order ID
+            document.getElementById("orderIdDisplay").textContent = `Order #${bookingId}`;
+
+            // Calculate totals
+            let subtotal = 0;
+            let itemsHTML = "";
+
+            cart.forEach(item => {
+                // Support API cart structure
+                const product = item.product || item;
+                const qty = Number(item.quantity) || 1;
+                const price = Number(product.price) || 0;
+                const name = product.name || "Item";
+
+                subtotal += qty * price;
+
+                itemsHTML += `
+                    <div class="item-row">
+                        <div>
+                            <span class="item-name">${name}</span>
+                            <span class="item-quantity">×${qty}</span>
+                        </div>
+                        <span class="item-price">$${(price * qty).toFixed(2)}</span>
+                    </div>
+                `;
+            });
+
+            const deliveryFee = 1.50;
+            const total = subtotal + deliveryFee;
+
+            // Save updated total
+            orderData.totalAmount = total;
+            sessionStorage.setItem("finalBooking", JSON.stringify(orderData));
+
+            // Render receipt
+            document.getElementById("receiptContent").innerHTML = `
+                <div class="section-title">
+                    <i class="fas fa-user"></i>
+                    Booking Information
+                </div>
+
+                <div class="info-section">
+                    <div class="info-row">
+                        <span class="info-label">Name</span>
+                        <span class="info-value">${userName}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Phone</span>
+                        <span class="info-value">${phone}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Address</span>
+                        <span class="info-value">${address}</span>
+                    </div>
+                </div>
+
+                <div class="section-title">
+                    <i class="fas fa-utensils"></i>
+                    Order Items
+                </div>
+
+                <div class="items-section">
+                    ${itemsHTML || '<div class="item-row"><span>No items selected</span></div>'}
+                </div>
+
+                <div class="summary-section">
+                    <div class="summary-row subtotal">
+                        <span>Subtotal</span>
+                        <span>$${subtotal.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-row delivery">
+                        <span>Delivery Fee</span>
+                        <span>$${deliveryFee.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total Amount</span>
+                        <span>$${total.toFixed(2)}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* ================= ROUTE TO PAYMENT ================= */
+        function goToPayment() {
+            let raw = sessionStorage.getItem("finalBooking");
+            if (!raw) {
+                alert("No order found");
+                return;
+            }
+
+            const orderData = JSON.parse(raw);
+            const bookingId = orderData.booking_id || "N/A";
+
+            if (bookingId === "N/A") {
+                alert("Booking ID missing");
+                return;
+            }
+
+            window.location.href = `qr_payment.html?booking_id=${bookingId}`;
+        }
+    </script>
 
 </body>
 </html>

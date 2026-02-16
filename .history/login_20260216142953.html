@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Login | MOJI FOOD</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #fff5f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Stylized Food Background */
+        .food-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 107, 53, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(247, 147, 30, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(255, 107, 53, 0.03) 0%, transparent 50%);
+        }
+
+        .food-icon {
+            position: absolute;
+            font-size: 48px;
+            animation: float 20s infinite;
+            filter: grayscale(20%);
+            opacity: 0.12;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-30px) rotate(5deg); }
+            50% { transform: translateY(-60px) rotate(-5deg); }
+            75% { transform: translateY(-30px) rotate(3deg); }
+        }
+
+        /* Decorative food patterns */
+        .food-background::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(45deg, transparent, transparent 100px, rgba(255, 107, 53, 0.02) 100px, rgba(255, 107, 53, 0.02) 102px),
+                repeating-linear-gradient(-45deg, transparent, transparent 100px, rgba(247, 147, 30, 0.02) 100px, rgba(247, 147, 30, 0.02) 102px);
+        }
+
+        /* Card Container */
+        .login-container {
+            position: relative;
+            z-index: 1;
+            padding: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Login Card */
+        .login-card {
+            max-width: 900px;
+            width: 100%;
+            background: #fff;
+            border-radius: 22px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.15);
+            position: relative;
+        }
+
+        /* LEFT */
+        .login-left {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: #fff;
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-left::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 15s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.3; }
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 26px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-logo {
+            width: 64px;
+            height: 64px;
+            background: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .brand-logo img {
+            width: 42px;
+            height: 42px;
+            object-fit: contain;
+        }
+
+        .brand h1 {
+            font-size: 26px;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .login-left p {
+            font-size: 15px;
+            line-height: 1.6;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* RIGHT */
+        .login-right {
+            padding: 50px 40px;
+            position: relative;
+        }
+
+        .login-right h2 {
+            color: #ff6b35;
+            margin-bottom: 6px;
+            font-size: 28px;
+        }
+
+        .login-right .subtitle {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 6px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #ff6b35;
+            box-shadow: 0 0 0 3px rgba(255,107,53,0.1);
+        }
+
+        /* Password Field with Eye Icon */
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 45px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            color: #666;
+            transition: color 0.3s;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toggle-password:hover {
+            color: #ff6b35;
+        }
+
+        .toggle-password svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .login-btn {
+            margin-top: 10px;
+            width: 100%;
+            padding: 14px;
+            border-radius: 30px;
+            border: none;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255,107,53,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255,107,53,0.4);
+        }
+
+        .login-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .login-btn.loading .btn-text {
+            display: none;
+        }
+
+        .login-btn.loading .loading-spinner {
+            display: block;
+        }
+
+        .register-link {
+            margin-top: 18px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .register-link a {
+            color: #ff6b35;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .register-link a:hover {
+            color: #f7931e;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .login-card {
+                grid-template-columns: 1fr;
+            }
+
+            .login-left {
+                text-align: center;
+                padding: 40px 30px;
+            }
+
+            .brand {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .login-right {
+                padding: 40px 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Animated Food Background -->
+<div class="food-background">
+    <div class="food-icon" style="top: 10%; left: 5%; animation-delay: 0s;">🍕</div>
+    <div class="food-icon" style="top: 20%; left: 85%; animation-delay: 2s;">🍔</div>
+    <div class="food-icon" style="top: 70%; left: 10%; animation-delay: 4s;">🍣</div>
+    <div class="food-icon" style="top: 60%; left: 90%; animation-delay: 6s;">🍜</div>
+    <div class="food-icon" style="top: 40%; left: 8%; animation-delay: 8s;">🥗</div>
+    <div class="food-icon" style="top: 80%; left: 80%; animation-delay: 10s;">🌮</div>
+    <div class="food-icon" style="top: 15%; left: 45%; animation-delay: 12s;">🍱</div>
+    <div class="food-icon" style="top: 85%; left: 45%; animation-delay: 14s;">🥘</div>
+    <div class="food-icon" style="top: 50%; left: 95%; animation-delay: 16s;">🍛</div>
+    <div class="food-icon" style="top: 30%; left: 25%; animation-delay: 18s;">🥙</div>
+</div>
+
+<div class="login-container">
+    <div class="login-card">
+
+        <!-- LEFT -->
+        <div class="login-left">
+            <div class="brand">
+                <div class="brand-logo">
+                    <img src="/images/LOGO.png" alt="MOJI FOOD">
+                </div>
+                <h1>MOJI FOOD</h1>
+            </div>
+
+            <p>
+                Welcome back! Login to continue ordering fresh & healthy food delivered to your door.
+                Track your orders and enjoy exclusive member benefits.
+            </p>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="login-right">
+            <h2>Welcome Back</h2>
+            <div class="subtitle">Login to continue ordering delicious food</div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Username or Email</label>
+                    <input type="text" id="login" placeholder="Enter username or email" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" placeholder="Enter password" required>
+                        <button type="button" class="toggle-password" id="togglePasswordBtn">
+                            <svg class="eye-open" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                                <path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46A11.804 11.804 0 001 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/>
+
+                            </svg>
+                            <svg class="eye-closed" style="display: none;" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46A11.804 11.804 0 001 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="login-btn">
+                    <span class="btn-text">Login</span>
+                    <div class="loading-spinner"></div>
+                </button>
+            </form>
+
+            <div class="register-link">
+                Don't have an account?
+                <a href="/register.html">Register</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+// Toggle Password Visibility
+document.getElementById('togglePasswordBtn').addEventListener('click', function() {
+    const input = document.getElementById('password');
+    const eyeOpen = this.querySelector('.eye-open');
+    const eyeClosed = this.querySelector('.eye-closed');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        eyeOpen.style.display = 'none';
+        eyeClosed.style.display = 'block';
+    } else {
+        input.type = 'password';
+        eyeOpen.style.display = 'block';
+        eyeClosed.style.display = 'none';
+    }
+});
+
+// Form Submission
+document.getElementById("loginForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const login = document.getElementById("login").value.trim();
+    const password = document.getElementById("password").value;
+
+    if (!login || !password) {
+        alert("Please enter username/email and password");
+        return;
+    }
+
+    // Show Loading
+    const submitBtn = document.querySelector('.login-btn');
+    submitBtn.classList.add('loading');
+    submitBtn.disabled = true;
+
+    try {
+        const res = await fetch(
+            "https://lychou19.pythonanywhere.com/api/login/",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: login,
+                    password: password
+                })
+            }
+        );
+
+        const data = await res.json();
+
+        // Hide Loading
+        submitBtn.classList.remove('loading');
+        submitBtn.disabled = false;
+
+        if (!res.ok) {
+            alert(data.error || "Login failed");
+            return;
+        }
+
+        // Save JWT
+        localStorage.setItem("access_token", data.access);
+        localStorage.setItem("refresh_token", data.refresh);
+        localStorage.setItem("user", JSON.stringify(data));
+
+        // Redirect
+        window.location.href = "/account.html";
+
+    } catch (err) {
+        // Hide Loading
+        submitBtn.classList.remove('loading');
+        submitBtn.disabled = false;
+        
+        alert("Cannot connect to server");
+        console.error(err);
+    }
+});
+
+// Auto-fill from registration
+window.addEventListener("DOMContentLoaded", () => {
+    const savedUsername = sessionStorage.getItem("registered_username");
+    const savedPassword = sessionStorage.getItem("registered_password");
+
+    if (savedUsername && savedPassword) {
+        document.getElementById("login").value = savedUsername;
+        document.getElementById("password").value = savedPassword;
+
+        // Clear after autofill (security)
+        sessionStorage.removeItem("registered_username");
+        sessionStorage.removeItem("registered_password");
+    }
+});
+</script>
+
+</body>
+
+</html>

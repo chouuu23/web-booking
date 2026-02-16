@@ -1543,23 +1543,23 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    setTheme(savedTheme);
-    updateCartCounts();
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            setTheme(savedTheme);
+            updateCartCounts();
 
-    // 🔥 Auto-open tab if provided in URL
-    const params = new URLSearchParams(window.location.search);
-    const tab = params.get("tab");
+            // 🔥 Auto-open tab if provided in URL
+            const params = new URLSearchParams(window.location.search);
+            const tab = params.get("tab");
 
-    if (tab === "orders") {
-        const ordersButton = document.querySelector(
-            ".tab-btn[onclick*='orders']"
-        );
-        if (ordersButton) {
-            showTab("orders", ordersButton);
-        }
-    }
-});
+            if (tab === "orders") {
+                const ordersButton = document.querySelector(
+                    ".tab-btn[onclick*='orders']"
+                );
+                if (ordersButton) {
+                    showTab("orders", ordersButton);
+                }
+            }
+        });
 
 
         /* ================= CART COUNT FUNCTIONALITY ================= */
@@ -1732,124 +1732,76 @@
 
         /* ================= LOAD RECENT ORDERS ================= */
         async function loadRecentOrders() {
-            const token = localStorage.getItem("access_token");
-            if (!token) return;
+    const token = localStorage.getItem("access_token");
+    if (!token) return;
 
-            try {
-                const res = await fetch(
-                    "https://lychou19.pythonanywhere.com/api/reservations/",
-                    {
-                        headers: {
-                            "Authorization": "Bearer " + token
-                        }
-                    }
-                );
+    try {
 
-                if (!res.ok) return;
-
-                const orders = await res.json();
-                const container = document.getElementById("recentOrders");
-                container.innerHTML = "";
-
-                if (!orders.length) {
-                    container.innerHTML = "<p>No orders yet</p>";
-                    return;
+        // 1️⃣ Fetch reservations
+        const resReservations = await fetch(
+            "https://lychou19.pythonanywhere.com/api/reservations/",
+            {
+                headers: {
+                    "Authorization": "Bearer " + token
                 }
-
-                orders
-                    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-                    .slice(0, 3)
-                    .forEach(order => {
-                        const status =
-                            (order.status || order.payment_status || "PENDING").toUpperCase();
-
-                        const statusClass =
-                            status === "PAID" || status === "DELIVERED"
-                                ? "status-delivered"
-                                : "status-pending";
-
-                        const total =
-                            Number(order.total || order.total_price || 0).toFixed(2);
-
-                       container.innerHTML += `
-    <div class="order-card"
-         onclick="viewOrderDetail(${order.id})">
-
-        <div class="order-header">
-            <span class="order-id">Order #${order.id}</span>
-            <span class="order-status ${statusClass}">
-                ${status}
-            </span>
-        </div>
-
-        <div class="order-items">
-            ${order.items_summary || "Multiple items"}
-        </div>
-
-        <div class="order-footer">
-            <span class="order-date">
-                📅 ${new Date(order.created_at).toLocaleDateString()}
-            </span>
-            <span class="order-total">
-                $${total}
-            </span>
-        </div>
-
-    </div>
-`;
-
-                    });
-
-            } catch (err) {
-                console.error("Failed to load recent orders", err);
             }
+        );
+
+        // 2️⃣ Fetch bookings (for payment_status only)
+        const resBookings = await fetch(
+            "https://lychou19.pythonanywhere.com/api/bookings/",
+            {
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        if (!resReservations.ok || !resBookings.ok) return;
+
+        const reservations = await resReservations.json();
+        const bookings = await resBookings.json();
+
+        const container = document.getElementById("recentOrders");
+        container.innerHTML = "";
+
+        if (!reservations.length) {
+            container.innerHTML = "<p>No orders yet</p>";
+            return;
         }
 
-        loadRecentOrders();
+        reservations
+            .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+            .slice(0, 3)   // 🔥 Only recent 3
+            .forEach(order => {
 
-        /* ================= LOAD ALL ORDERS ================= */
-        async function loadAllOrders() {
-            const token = localStorage.getItem("access_token");
-            if (!token) return;
-
-            try {
-                const res = await fetch(
-                    "https://lychou19.pythonanywhere.com/api/reservations/",
-                    {
-                        headers: {
-                            "Authorization": "Bearer " + token
-                        }
-                    }
+                // 🔎 Find matching booking
+                const matchedBooking = bookings.find(b =>
+                    b.date === order.date &&
+                    b.time === order.time
                 );
 
-                if (!res.ok) return;
+                const status = (
+                    matchedBooking?.payment_status || "UNPAID"
+                ).toUpperCase();
 
-                const orders = await res.json();
-                const container = document.getElementById("allOrders");
-                container.innerHTML = "";
+                let statusClass = "status-pending";
 
-                if (!orders.length) {
-                    container.innerHTML = "<p>No orders yet</p>";
-                    return;
+                if (status === "PAID") {
+                    statusClass = "status-delivered";
                 }
 
-                orders
-                    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-                    .forEach(order => {
-                        const status =
-                            (order.status || order.payment_status || "PENDING").toUpperCase();
+                if (status === "FAILED") {
+                    statusClass = "status-failed";
+                }
 
-                        const statusClass =
-                            status === "PAID" || status === "DELIVERED"
-                                ? "status-delivered"
-                                : "status-pending";
+                const total =
+                    Number(order.total || order.total_price || 0).toFixed(2);
 
-                        const total =
-                            Number(order.total || order.total_price || 0).toFixed(2);
-
-                        container.innerHTML += `
+                container.innerHTML += `
                     <div class="order-card"
-     onclick="viewOrderDetail(${order.id})">
+                         onclick="viewOrderDetail(${order.id})">
+
                         <div class="order-header">
                             <span class="order-id">Order #${order.id}</span>
                             <span class="order-status ${statusClass}">
@@ -1869,14 +1821,119 @@
                                 $${total}
                             </span>
                         </div>
+
                     </div>
                 `;
-                    });
+            });
 
-            } catch (err) {
-                console.error("Failed to load orders", err);
+    } catch (err) {
+        console.error("Failed to load recent orders", err);
+    }
+}
+
+
+        loadRecentOrders();
+
+        /* ================= LOAD ALL ORDERS ================= */
+       async function loadAllOrders() {
+    const token = localStorage.getItem("access_token");
+    if (!token) return;
+
+    try {
+
+        // 1️⃣ Fetch reservations
+        const resReservations = await fetch(
+            "https://lychou19.pythonanywhere.com/api/reservations/",
+            {
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
             }
+        );
+
+        // 2️⃣ Fetch bookings (for payment_status)
+        const resBookings = await fetch(
+            "https://lychou19.pythonanywhere.com/api/bookings/",
+            {
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        if (!resReservations.ok || !resBookings.ok) return;
+
+        const reservations = await resReservations.json();
+        const bookings = await resBookings.json();
+
+        const container = document.getElementById("allOrders");
+        container.innerHTML = "";
+
+        if (!reservations.length) {
+            container.innerHTML = "<p>No orders yet</p>";
+            return;
         }
+
+        reservations
+            .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+            .forEach(order => {
+
+                // 🔥 Find matching booking by date + time
+                const matchedBooking = bookings.find(b =>
+                    b.date === order.date &&
+                    b.time === order.time
+                );
+
+                const status = (
+                    matchedBooking?.payment_status || "UNPAID"
+                ).toUpperCase();
+
+                let statusClass = "status-pending";
+
+                if (status === "PAID") {
+                    statusClass = "status-delivered";
+                }
+
+                if (status === "FAILED") {
+                    statusClass = "status-failed";
+                }
+
+                const total =
+                    Number(order.total || order.total_price || 0).toFixed(2);
+
+                container.innerHTML += `
+                    <div class="order-card"
+                         onclick="viewOrderDetail(${order.id})">
+
+                        <div class="order-header">
+                            <span class="order-id">Order #${order.id}</span>
+                            <span class="order-status ${statusClass}">
+                                ${status}
+                            </span>
+                        </div>
+
+                        <div class="order-items">
+                            ${order.items_summary || "Multiple items"}
+                        </div>
+
+                        <div class="order-footer">
+                            <span class="order-date">
+                                📅 ${new Date(order.created_at).toLocaleDateString()}
+                            </span>
+                            <span class="order-total">
+                                $${total}
+                            </span>
+                        </div>
+
+                    </div>
+                `;
+            });
+
+    } catch (err) {
+        console.error("Failed to load orders", err);
+    }
+}
+
 
         /* ================= LOAD PAYMENTS ================= */
         async function loadPayments() {
@@ -2020,9 +2077,9 @@
         `;
             });
         }
-function viewOrderDetail(orderId) {
-    window.location.href = "/order_detail.html?id=" + orderId;
-}
+        function viewOrderDetail(orderId) {
+            window.location.href = "/order_detail.html?id=" + orderId;
+        }
 
         function removeAccountFavorite(id) {
             if (!confirm("Remove this item from favorites?")) return;

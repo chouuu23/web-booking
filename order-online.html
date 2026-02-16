@@ -868,37 +868,57 @@
         }
 
         /* ================= ORDER SUMMARY ================= */
-        function loadOrderSummary() {
-            const cartItems = JSON.parse(localStorage.getItem("cart")) || [];
-            const orderItemsEl = document.getElementById("orderItems");
-            const totalAmountEl = document.getElementById("totalAmount");
+        async function loadOrderSummary() {
+    const token = getToken();
+    if (!token) return;
 
-            let total = 0;
+    const orderItemsEl = document.getElementById("orderItems");
+    const totalAmountEl = document.getElementById("totalAmount");
 
-            orderItemsEl.innerHTML = "";
-
-            if (cartItems.length === 0) {
-                orderItemsEl.innerHTML = '<p style="text-align:center;color:#999;">No items in cart</p>';
-                return;
+    try {
+        const res = await fetch(`${API_BASE}/carts/`, {
+            headers: {
+                "Authorization": "Bearer " + token
             }
+        });
 
-            cartItems.forEach(item => {
-                const subtotal = item.quantity * item.price;
-                total += subtotal;
+        if (!res.ok) return;
 
-                orderItemsEl.innerHTML += `
-                    <div class="summary-item">
-                        <div>
-                            <div class="item-name">${item.name}</div>
-                            <div class="item-qty">Qty: ${item.quantity}</div>
-                        </div>
-                        <div class="item-price">$${subtotal.toFixed(2)}</div>
-                    </div>
-                `;
-            });
+        const cartItems = await res.json();
 
-            totalAmountEl.textContent = total.toFixed(2);
+        orderItemsEl.innerHTML = "";
+        let total = 0;
+
+        if (cartItems.length === 0) {
+            orderItemsEl.innerHTML =
+                '<p style="text-align:center;color:#999;">No items in cart</p>';
+            totalAmountEl.textContent = "0.00";
+            return;
         }
+
+        cartItems.forEach(item => {
+            const product = item.product;
+            const subtotal = item.quantity * parseFloat(product.price);
+            total += subtotal;
+
+            orderItemsEl.innerHTML += `
+                <div class="summary-item">
+                    <div>
+                        <div class="item-name">${product.name}</div>
+                        <div class="item-qty">Qty: ${item.quantity}</div>
+                    </div>
+                    <div class="item-price">$${subtotal.toFixed(2)}</div>
+                </div>
+            `;
+        });
+
+        totalAmountEl.textContent = total.toFixed(2);
+
+    } catch (err) {
+        console.error("Summary error:", err);
+    }
+}
+
 
         /* ================= MAP ================= */
         const API_BASE = "https://lychou19.pythonanywhere.com/api";
@@ -989,7 +1009,12 @@ window.addEventListener("resize", () => {
                 return;
             }
 
-            const cartItems = JSON.parse(localStorage.getItem("cart")) || [];
+            const cartRes = await fetch(`${API_BASE}/carts/`, {
+    headers: { "Authorization": "Bearer " + token }
+});
+
+const cartItems = await cartRes.json();
+
 
             if (cartItems.length === 0) {
                 alert("Cart is empty");
@@ -1020,9 +1045,10 @@ window.addEventListener("resize", () => {
                         customer_phone: phone,
                         address: detailAddress,
                         items: cartItems.map(item => ({
-                            product: item.id,
-                            quantity: item.quantity
-                        }))
+    product: item.product.id,
+    quantity: item.quantity
+}))
+
                     })
                 });
 
@@ -1082,16 +1108,33 @@ window.addEventListener("resize", () => {
         }
 
         /* ================= CART & FAV COUNT ================= */
-        function updateCartCount() {
-            const cart = JSON.parse(localStorage.getItem('cart')) || [];
-            const count = cart.reduce((total, item) => total + (item.quantity || 1), 0);
-            const cartCountEl = document.getElementById("cartCount");
-            if (cartCountEl) {
-                cartCountEl.textContent = count;
-                if (count === 0) cartCountEl.classList.add('empty');
-                else cartCountEl.classList.remove('empty');
-            }
+        async function updateCartCount() {
+    const token = getToken();
+    if (!token) return;
+
+    try {
+        const res = await fetch(`${API_BASE}/carts/`, {
+            headers: { "Authorization": "Bearer " + token }
+        });
+
+        if (!res.ok) return;
+
+        const cart = await res.json();
+        const count = cart.reduce((total, item) => total + item.quantity, 0);
+
+        const cartCountEl = document.getElementById("cartCount");
+
+        if (cartCountEl) {
+            cartCountEl.textContent = count;
+            if (count === 0) cartCountEl.classList.add('empty');
+            else cartCountEl.classList.remove('empty');
         }
+
+    } catch (err) {
+        console.error(err);
+    }
+}
+
 
         function updateFavCount() {
             const favorites = JSON.parse(localStorage.getItem('favorites')) || [];

@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <title>ABA Payment - MOJI FOOD</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
         * {
@@ -14,74 +15,41 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
-            background: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #fff5f2 100%);
             min-height: 100vh;
-        }
-
-        /* HEADER */
-        .header {
-            background: white;
-            padding: 20px 40px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .logo-section {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .logo h1 {
-            color: #ff7849;
-            font-size: 28px;
-            font-weight: 800;
-            margin: 0;
-        }
-
-        .logo p {
-            color: #666;
-            font-size: 13px;
-            margin: 0;
-        }
-
-        .nav {
-            display: flex;
-            gap: 30px;
-        }
-
-        .nav a {
-            color: #333;
-            text-decoration: none;
-            font-weight: 500;
-            transition: color 0.3s;
-        }
-
-        .nav a:hover {
-            color: #ff7849;
+            padding: 2rem 1rem;
         }
 
         /* MAIN CONTAINER */
         .container {
-            max-width: 600px;
-            margin: 40px auto;
-            padding: 0 20px;
+            max-width: 480px;
+            margin: 0 auto;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .payment-card {
             background: white;
-            border-radius: 24px;
+            border-radius: 20px;
             overflow: hidden;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
         }
 
         .payment-header {
-            background: linear-gradient(135deg, #ff7849 0%, #ff9a6c 100%);
+            background: linear-gradient(135deg, #FF6B35 0%, #ff9a4d 100%);
             color: white;
-            padding: 40px 32px;
+            padding: 2rem 1.5rem;
             text-align: center;
             position: relative;
         }
@@ -97,109 +65,117 @@
         }
 
         .payment-header h2 {
-            font-size: 24px;
+            font-size: 1.5rem;
             font-weight: 700;
-            margin-bottom: 8px;
+            margin-bottom: 0.5rem;
             position: relative;
             z-index: 1;
         }
 
         .payment-header p {
             opacity: 0.95;
-            font-size: 14px;
+            font-size: 0.9rem;
             position: relative;
             z-index: 1;
         }
 
         .payment-body {
-            padding: 32px;
+            padding: 1.5rem;
         }
 
         /* AMOUNT SECTION */
         .amount-section {
             text-align: center;
-            margin-bottom: 32px;
-            padding: 24px;
+            margin-bottom: 1.5rem;
+            padding: 1.25rem;
             background: linear-gradient(135deg, #fff5f2 0%, #ffe8e0 100%);
-            border-radius: 16px;
-            border: 2px solid #ff7849;
+            border-radius: 12px;
+            border: 2px solid #FF6B35;
         }
 
         .amount-label {
-            font-size: 13px;
-            color: #ff7849;
-            margin-bottom: 8px;
+            font-size: 0.75rem;
+            color: #FF6B35;
+            margin-bottom: 0.5rem;
             text-transform: uppercase;
-            letter-spacing: 1.5px;
+            letter-spacing: 1px;
             font-weight: 700;
         }
 
         .amount {
-            font-size: 52px;
+            font-size: 2.5rem;
             font-weight: 900;
-            color: #ff7849;
-            text-shadow: 0 2px 4px rgba(255, 120, 73, 0.2);
+            color: #FF6B35;
+            text-shadow: 0 2px 4px rgba(255, 107, 53, 0.2);
         }
 
         /* QR SECTION */
         .qr-section {
             background: #fafafa;
-            border-radius: 20px;
-            padding: 28px;
-            margin-bottom: 28px;
+            border-radius: 15px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
             text-align: center;
             border: 2px solid #f0f0f0;
         }
 
         .qr-label {
-            font-size: 14px;
+            font-size: 0.9rem;
             color: #666;
-            margin-bottom: 16px;
-            font-weight: 600;
-        }
-
-        .qr-box {
-            background: white;
-            padding: 20px;
-            border-radius: 16px;
-            display: inline-block;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-            border: 3px solid #ff7849;
-        }
-
-        .qr-box img {
-            display: block;
-            border-radius: 8px;
-        }
-
-        .qr-info {
-            margin-top: 16px;
-            color: #ff7849;
-            font-size: 13px;
+            margin-bottom: 1rem;
             font-weight: 600;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 0.5rem;
+        }
+
+        .qr-box {
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            display: inline-block;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            border: 3px solid #FF6B35;
+        }
+
+        .qr-box img {
+            display: block;
+            width: 200px;
+            height: 200px;
+            border-radius: 8px;
+        }
+
+        .qr-info {
+            margin-top: 1rem;
+            color: #FF6B35;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
         }
 
         /* UPLOAD SECTION */
         .upload-section {
-            margin-bottom: 28px;
+            margin-bottom: 1.5rem;
         }
 
         .upload-label {
-            font-size: 14px;
+            font-size: 0.9rem;
             color: #333;
-            margin-bottom: 12px;
+            margin-bottom: 0.75rem;
             font-weight: 600;
-            display: block;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
         .upload-box {
             border: 3px dashed #ddd;
-            padding: 36px 24px;
-            border-radius: 20px;
+            padding: 2rem 1.5rem;
+            border-radius: 15px;
             text-align: center;
             cursor: pointer;
             transition: all 0.3s ease;
@@ -207,7 +183,7 @@
         }
 
         .upload-box:hover {
-            border-color: #ff7849;
+            border-color: #FF6B35;
             background: #fff5f2;
             transform: translateY(-2px);
         }
@@ -219,22 +195,22 @@
         }
 
         .upload-icon {
-            width: 64px;
-            height: 64px;
-            background: linear-gradient(135deg, #ff7849 0%, #ff9a6c 100%);
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #FF6B35 0%, #ff9a4d 100%);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 16px;
-            font-size: 32px;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 12px rgba(255, 120, 73, 0.3);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
         }
 
         .upload-box:hover .upload-icon {
             transform: scale(1.1);
-            box-shadow: 0 6px 20px rgba(255, 120, 73, 0.4);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
         }
 
         .upload-box.has-file .upload-icon {
@@ -245,28 +221,28 @@
         #uploadText {
             color: #333;
             font-weight: 700;
-            font-size: 16px;
-            margin-bottom: 6px;
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
         }
 
         .upload-hint {
             color: #999;
-            font-size: 13px;
-            margin-top: 8px;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
         }
 
         #fileName {
             color: #666;
-            font-size: 13px;
-            margin-top: 12px;
+            font-size: 0.8rem;
+            margin-top: 0.75rem;
             font-weight: 500;
         }
 
         .receipt-preview {
             max-width: 100%;
-            max-height: 220px;
+            max-height: 180px;
             border-radius: 12px;
-            margin: 20px auto 0;
+            margin: 1rem auto 0;
             display: block;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
         }
@@ -274,26 +250,26 @@
         /* BUTTON */
         .btn {
             width: 100%;
-            padding: 18px;
+            padding: 1rem;
             border: none;
-            border-radius: 14px;
-            font-size: 17px;
+            border-radius: 12px;
+            font-size: 1rem;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.3s ease;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.5px;
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #ff7849 0%, #ff9a6c 100%);
+            background: linear-gradient(135deg, #FF6B35 0%, #ff9a4d 100%);
             color: white;
-            box-shadow: 0 6px 20px rgba(255, 120, 73, 0.35);
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.35);
         }
 
         .btn-primary:hover:not(:disabled) {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 28px rgba(255, 120, 73, 0.45);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.45);
         }
 
         .btn-primary:active:not(:disabled) {
@@ -316,12 +292,12 @@
         .btn-loading::after {
             content: "";
             position: absolute;
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
             top: 50%;
             left: 50%;
-            margin-left: -11px;
-            margin-top: -11px;
+            margin-left: -10px;
+            margin-top: -10px;
             border: 3px solid white;
             border-radius: 50%;
             border-top-color: transparent;
@@ -351,7 +327,6 @@
             from {
                 opacity: 0;
             }
-
             to {
                 opacity: 1;
             }
@@ -359,10 +334,10 @@
 
         .modal {
             background: white;
-            padding: 48px 36px;
-            border-radius: 28px;
+            padding: 2.5rem 2rem;
+            border-radius: 20px;
             text-align: center;
-            max-width: 440px;
+            max-width: 400px;
             width: 90%;
             animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
@@ -373,7 +348,6 @@
                 transform: translateY(50px) scale(0.9);
                 opacity: 0;
             }
-
             to {
                 transform: translateY(0) scale(1);
                 opacity: 1;
@@ -381,15 +355,15 @@
         }
 
         .success-icon {
-            width: 100px;
-            height: 100px;
+            width: 80px;
+            height: 80px;
             background: linear-gradient(135deg, #10b981 0%, #059669 100%);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 28px;
-            font-size: 56px;
+            margin: 0 auto 1.5rem;
+            font-size: 3rem;
             color: white;
             animation: successPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
             box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
@@ -400,11 +374,9 @@
                 transform: scale(0);
                 opacity: 0;
             }
-
             50% {
                 transform: scale(1.15);
             }
-
             100% {
                 transform: scale(1);
                 opacity: 1;
@@ -412,83 +384,120 @@
         }
 
         .modal h2 {
-            font-size: 30px;
+            font-size: 1.75rem;
             color: #1e293b;
-            margin-bottom: 16px;
+            margin-bottom: 1rem;
             font-weight: 800;
         }
 
         .success-message {
             color: #64748b;
-            font-size: 15px;
-            margin-bottom: 24px;
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
         }
 
         .success-amount {
-            font-size: 44px;
+            font-size: 2.5rem;
             font-weight: 900;
-            color: #ff7849;
-            margin-bottom: 24px;
-            text-shadow: 0 2px 4px rgba(255, 120, 73, 0.2);
+            color: #FF6B35;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 2px 4px rgba(255, 107, 53, 0.2);
         }
 
         .success-receipt {
-            max-width: 220px;
-            max-height: 220px;
-            border-radius: 16px;
-            margin: 20px auto 28px;
+            max-width: 180px;
+            max-height: 180px;
+            border-radius: 12px;
+            margin: 1rem auto 1.5rem;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
             border: 3px solid #f0f0f0;
         }
 
+        /* INFO BOX */
+        .info-box {
+            background: #fff5f2;
+            border-left: 4px solid #FF6B35;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .info-box strong {
+            color: #FF6B35;
+        }
+
         /* RESPONSIVE */
         @media (max-width: 768px) {
-            .header {
-                padding: 16px 20px;
+            body {
+                padding: 1rem 0.5rem;
             }
 
-            .nav {
-                display: none;
+            .container {
+                max-width: 100%;
             }
 
             .payment-header h2 {
-                font-size: 20px;
+                font-size: 1.3rem;
             }
 
             .amount {
-                font-size: 44px;
+                font-size: 2.2rem;
             }
 
             .payment-body {
-                padding: 24px;
+                padding: 1.25rem;
+            }
+
+            .qr-box img {
+                width: 180px;
+                height: 180px;
             }
         }
 
         @media (max-width: 500px) {
             .amount {
-                font-size: 40px;
+                font-size: 2rem;
             }
 
             .qr-box {
-                padding: 16px;
+                padding: 0.75rem;
             }
 
             .qr-box img {
-                width: 200px;
-                height: 200px;
+                width: 160px;
+                height: 160px;
+            }
+
+            .modal {
+                padding: 2rem 1.5rem;
+            }
+
+            .success-icon {
+                width: 70px;
+                height: 70px;
+                font-size: 2.5rem;
+            }
+
+            .modal h2 {
+                font-size: 1.5rem;
+            }
+
+            .success-amount {
+                font-size: 2rem;
             }
         }
     </style>
 </head>
 
 <body>
-
-
     <!-- MAIN CONTENT -->
     <div class="container">
         <div class="payment-card">
             <div class="payment-header">
-                <h2>Complete Your Payment</h2>
+                <h2>💳 Complete Your Payment</h2>
                 <p>Scan QR code and upload your payment receipt</p>
             </div>
 
@@ -499,20 +508,32 @@
                     <div class="amount" id="totalAmount">$0.00</div>
                 </div>
 
+                <!-- INFO BOX -->
+                <div class="info-box">
+                    <strong>📱 How to pay:</strong> Open your ABA mobile app, scan the QR code below, complete the payment, then upload your receipt.
+                </div>
+
                 <!-- QR CODE -->
                 <div class="qr-section">
-                    <div class="qr-label">Scan with ABA Mobile Banking</div>
+                    <div class="qr-label">
+                        <i class="fa-solid fa-qrcode"></i>
+                        Scan with ABA Mobile Banking
+                    </div>
                     <div class="qr-box">
                         <img id="abaQr" alt="ABA QR Code">
-
                     </div>
-                    
-
+                    <div class="qr-info">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                        Use ABA Mobile to scan
+                    </div>
                 </div>
 
                 <!-- UPLOAD -->
                 <div class="upload-section">
-                    <label class="upload-label">📸 Upload Payment Receipt</label>
+                    <label class="upload-label">
+                        <i class="fa-solid fa-camera"></i>
+                        Upload Payment Receipt
+                    </label>
                     <div class="upload-box" onclick="document.getElementById('receiptInput').click()">
                         <div class="upload-icon">📤</div>
                         <p id="uploadText">Click to Upload Receipt</p>
@@ -525,7 +546,7 @@
 
                 <!-- SUBMIT BUTTON -->
                 <button class="btn btn-primary" id="payBtn" disabled onclick="completePayment()">
-                    Confirm Payment
+                    <i class="fa-solid fa-check-circle"></i> Confirm Payment
                 </button>
             </div>
         </div>
@@ -539,12 +560,11 @@
             <p class="success-message">Your order has been confirmed</p>
             <p class="success-amount" id="successAmount"></p>
             <img id="successReceipt" class="success-receipt">
-            <button class="btn btn-primary" onclick="finish()">Continue Shopping</button>
+            <button class="btn btn-primary" onclick="finish()">
+                <i class="fa-solid fa-house"></i> Continue Shopping
+            </button>
         </div>
     </div>
-
-
-
 
     <script>
         /* ================= CONFIG ================= */
@@ -563,9 +583,8 @@
             );
         }
 
-
+        /* ================= ABA LINK ================= */
         function generateABALink(amount) {
-
             const formattedAmount = Number(amount).toFixed(2);
 
             return `https://link.payway.com.kh/aba` +
@@ -575,66 +594,62 @@
                 `&acc=995555061`;
         }
 
-
         /* ================= LOAD BOOKING ================= */
-       window.addEventListener("DOMContentLoaded", () => {
+        window.addEventListener("DOMContentLoaded", () => {
 
-    const params = new URLSearchParams(window.location.search);
-    const bookingIdFromUrl = params.get("booking_id");
+            const params = new URLSearchParams(window.location.search);
+            const bookingIdFromUrl = params.get("booking_id");
 
-    const raw = sessionStorage.getItem("finalBooking");
+            const raw = sessionStorage.getItem("finalBooking");
 
-    if (!raw) {
-        alert("Booking data not found");
-        window.location.href = "cart.html";
-        return;
-    }
+            if (!raw) {
+                alert("Booking data not found");
+                window.location.href = "cart.html";
+                return;
+            }
 
-    bookingData = JSON.parse(raw);
+            bookingData = JSON.parse(raw);
 
-    // ✅ If coming from PayNow, use booking_id from URL
-    if (bookingIdFromUrl) {
-        bookingData.booking_id = bookingIdFromUrl;
-    }
+            if (bookingIdFromUrl) {
+                bookingData.booking_id = bookingIdFromUrl;
+            }
 
-    if (!bookingData.booking_id) {
-        alert("Booking ID missing");
-        window.location.href = "cart.html";
-        return;
-    }
+            if (!bookingData.booking_id) {
+                alert("Booking ID missing");
+                window.location.href = "cart.html";
+                return;
+            }
 
+            /* ===== FIXED TOTAL CALCULATION ===== */
+            let subtotal = 0;
 
-           let subtotal = 0;
+            bookingData.cart.forEach(item => {
 
-bookingData.cart.forEach(item => {
-    const qty = Number(item.quantity) || 1;
-    const price = Number(item.price) || 0;
-    subtotal += price * qty;
-});
+                const product = item.product || item;
 
-let deliveryFee = 0;
+                const qty = Number(item.quantity) || 1;
+                const price = Number(product.price) || 0;
 
-if (bookingData.order_type === "delivery") {
-    deliveryFee = 1.50;
-}
+                subtotal += price * qty;
+            });
 
-totalAmount = subtotal + deliveryFee;
+            let deliveryFee = 0;
+
+            if (bookingData.order_type === "delivery") {
+                deliveryFee = 1.50;
+            }
+
+            totalAmount = subtotal + deliveryFee;
 
             document.getElementById("totalAmount").textContent =
                 `$${totalAmount.toFixed(2)}`;
 
-            // ✅ NOW generate QR with correct amount
             const abaLink = generateABALink(totalAmount);
 
             document.getElementById("abaQr").src =
                 "https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=" +
                 encodeURIComponent(abaLink);
         });
-
-
-
-
-
 
         /* ================= FILE UPLOAD ================= */
         document.getElementById("receiptInput").addEventListener("change", e => {
@@ -646,7 +661,6 @@ totalAmount = subtotal + deliveryFee;
             const uploadBox = document.querySelector(".upload-box");
             const uploadIcon = document.querySelector(".upload-icon");
 
-            // Create image preview
             preview.src = URL.createObjectURL(uploadedFile);
             preview.hidden = false;
 
@@ -654,12 +668,15 @@ totalAmount = subtotal + deliveryFee;
             uploadIcon.textContent = "✓";
             uploadBox.classList.add("has-file");
 
-            document.getElementById("fileName").textContent = `📄 ${uploadedFile.name}`;
+            document.getElementById("fileName").textContent =
+                `📄 ${uploadedFile.name}`;
+
             document.getElementById("payBtn").disabled = false;
         });
 
         /* ================= COMPLETE PAYMENT ================= */
         async function completePayment() {
+
             if (!getToken()) {
                 alert("Session expired. Please login again.");
                 window.location.href = "login.html";
@@ -676,9 +693,6 @@ totalAmount = subtotal + deliveryFee;
             btn.disabled = true;
 
             try {
-                console.log("Booking ID:", bookingData.booking_id);
-                console.log("Amount:", totalAmount);
-                console.log("Token:", getToken());
 
                 /* 1️⃣ CREATE PAYMENT */
                 const createRes = await fetch(`${API_BASE}/payments/`, {
@@ -696,7 +710,7 @@ totalAmount = subtotal + deliveryFee;
 
                 if (!createRes.ok) {
                     const err = await createRes.text();
-                    console.error("Create payment error:", err);
+                    console.error(err);
                     throw new Error("Create payment failed");
                 }
 
@@ -736,10 +750,23 @@ totalAmount = subtotal + deliveryFee;
 
                 if (!payRes.ok) throw new Error("Payment confirmation failed");
 
-                /* ✅ SUCCESS UI */
-                document.getElementById("successAmount").textContent = `$${totalAmount.toFixed(2)}`;
+                /* 4️⃣ CLEAR CART FROM BACKEND */
+                for (let item of bookingData.cart) {
+                    await fetch(`${API_BASE}/carts/${item.id}/`, {
+                        method: "DELETE",
+                        headers: {
+                            "Authorization": `Bearer ${getToken()}`
+                        }
+                    });
+                }
+
+                /* 5️⃣ SUCCESS UI */
+                document.getElementById("successAmount").textContent =
+                    `$${totalAmount.toFixed(2)}`;
+
                 document.getElementById("successReceipt").src =
                     document.getElementById("receiptPreview").src;
+
                 document.getElementById("successModal").style.display = "flex";
 
             } catch (err) {
@@ -749,7 +776,6 @@ totalAmount = subtotal + deliveryFee;
                 btn.disabled = false;
             }
         }
-
     </script>
 
     <script>
@@ -759,19 +785,14 @@ totalAmount = subtotal + deliveryFee;
             localStorage.removeItem("cart");
             window.location.href = "index.html";
         }
-
     </script>
+
     <script>
         function openABAPay() {
-
             const abaLink = generateABALink(totalAmount);
-
             window.location.href = abaLink;
         }
-
     </script>
-
-
 
 </body>
 

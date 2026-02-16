@@ -1010,46 +1010,62 @@
             }
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            const savedTheme = localStorage.getItem('theme') || 'light';
-            setTheme(savedTheme);
-            updateFavoriteIcon();
-            updateCartCount();
-            updateFavCount();
-        });
+        window.addEventListener('DOMContentLoaded', async () => {
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    setTheme(savedTheme);
+    updateFavoriteIcon();
+    await updateCartCount();   // 🔥 change here
+    updateFavCount();
+})
 
         function logout() {
-            if (confirm('Are you sure you want to logout?')) {
-                localStorage.clear();
-                sessionStorage.clear();
-                window.location.href = '/login.html';
-            }
+    if (confirm('Are you sure you want to logout?')) {
+
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("refresh_token");
+        localStorage.removeItem("user");
+
+        window.location.href = '/login.html';
+    }
+}
+
+
+        async function addToCart() {
+    const token = localStorage.getItem("access_token");
+    if (!token) {
+        alert("Please login first");
+        return;
+    }
+
+    const productId = getProductId();
+    const qty = parseInt(document.getElementById("qty").value);
+
+    try {
+        const res = await fetch("https://lychou19.pythonanywhere.com/api/carts/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({
+    product_id: productId,
+    quantity: qty
+})
+
+        });
+
+        if (!res.ok) {
+            alert("Failed to add to cart");
+            return;
         }
+  await updateCartCount();  
+        showToast("Added to cart 🛒");
+    } catch (err) {
+        console.error(err);
+    }
+}
 
-        function addToCart() {
-            const productId = getProductId();
-            let cart = JSON.parse(localStorage.getItem("cart")) || [];
-            const qty = Number(document.getElementById("qty").value);
 
-            const product = {
-                id: productId,
-                name: document.getElementById("detailName").textContent,
-                price: Number(document.getElementById("detailPrice").textContent.replace("$", "")),
-                image: document.getElementById("detailImage").src,
-                quantity: qty
-            };
-
-            const existing = cart.find(item => item.id === productId);
-            if (existing) {
-                existing.quantity += qty;
-            } else {
-                cart.push(product);
-            }
-
-            localStorage.setItem("cart", JSON.stringify(cart));
-            updateCartCount();
-            showToast("Added to cart successfully 🛒");
-        }
 
         function getProductId() {
             const params = new URLSearchParams(window.location.search);
@@ -1112,10 +1128,11 @@
             setTimeout(() => toast.classList.remove("show"), 2000);
         }
 
-        function orderNow() {
-            addToCart();
-            window.location.href = "/cart.html";
-        }
+       async function orderNow() {
+    await addToCart();
+    window.location.href = "/cart.html";
+}
+
 
         function changeQty(amount) {
             const qtyInput = document.getElementById("qty");
@@ -1131,16 +1148,41 @@
             }
         }
 
-        function updateCartCount() {
-            const cart = JSON.parse(localStorage.getItem('cart')) || [];
-            const count = cart.reduce((total, item) => total + (item.quantity || 1), 0);
-            const cartCountEl = document.getElementById("cartCount");
-            if (cartCountEl) {
-                cartCountEl.textContent = count;
-                if (count === 0) cartCountEl.classList.add('empty');
-                else cartCountEl.classList.remove('empty');
+       async function updateCartCount() {
+
+    const token = localStorage.getItem("access_token");
+    if (!token) return;
+
+    try {
+        const res = await fetch(
+            "https://lychou19.pythonanywhere.com/api/carts/",
+            {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
             }
+        );
+
+        const cartItems = await res.json();
+
+        const count = cartItems.reduce(
+            (total, item) => total + item.quantity,
+            0
+        );
+
+        const cartCountEl = document.getElementById("cartCount");
+
+        if (cartCountEl) {
+            cartCountEl.textContent = count;
+            if (count === 0) cartCountEl.classList.add("empty");
+            else cartCountEl.classList.remove("empty");
         }
+
+    } catch (err) {
+        console.error(err);
+    }
+}
+
 
         function updateFavCount() {
             const favorites = getFavorites();

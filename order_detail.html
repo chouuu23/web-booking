@@ -203,68 +203,99 @@
         }
 
         async function loadOrderDetail() {
-            try {
-                const res = await fetch(
-                    `https://lychou19.pythonanywhere.com/api/reservations/${orderId}/`,
-                    {
-                        headers: {
-                            "Authorization": "Bearer " + token
-                        }
-                    }
-                );
+    try {
 
-                if (!res.ok) {
-                    document.getElementById("orderDetail").innerHTML = "Order not found";
-                    return;
+        // 1️⃣ Get reservation detail
+        const resReservation = await fetch(
+            `https://lychou19.pythonanywhere.com/api/reservations/${orderId}/`,
+            {
+                headers: {
+                    "Authorization": "Bearer " + token
                 }
-
-                const order = await res.json();
-
-                // ===== ORDER INFO =====
-                document.getElementById("orderId").textContent = `#${order.id}`;
-                document.getElementById("orderTable").textContent =
-                    order.table_name || "—";
-
-                const status =
-                    (order.status || order.payment_status || "PENDING").toUpperCase();
-
-                document.getElementById("orderStatus").textContent = status;
-
-                document.getElementById("orderDate").textContent =
-                    `${order.date} ${order.time}`;
-
-                document.getElementById("orderTotal").textContent =
-                    `$${Number(order.total_price).toFixed(2)}`;
-
-                // ===== ITEMS =====
-                const itemsContainer = document.getElementById("orderItems");
-                itemsContainer.innerHTML = "";
-
-                if (!order.items || order.items.length === 0) {
-                    itemsContainer.innerHTML = "<p>No items found</p>";
-                    return;
-                }
-
-                order.items.forEach(item => {
-                    const subtotal = (item.price * item.quantity).toFixed(2);
-
-                    itemsContainer.innerHTML += `
-                        <div class="item">
-                            <div>
-                                <strong>${item.product_name}</strong>
-                                <span> × ${item.quantity}</span>
-                            </div>
-                            <div>$${subtotal}</div>
-                        </div>
-                    `;
-                });
-
-            } catch (err) {
-                console.error(err);
-                document.getElementById("orderDetail").innerHTML =
-                    "Failed to load order";
             }
+        );
+
+        // 2️⃣ Get bookings (for payment_status)
+        const resBookings = await fetch(
+            "https://lychou19.pythonanywhere.com/api/bookings/",
+            {
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        if (!resReservation.ok || !resBookings.ok) {
+            document.getElementById("orderDetail").innerHTML = "Order not found";
+            return;
         }
+
+        const order = await resReservation.json();
+        const bookings = await resBookings.json();
+
+        // ===== ORDER INFO =====
+        document.getElementById("orderId").textContent = `#${order.id}`;
+        document.getElementById("orderTable").textContent =
+            order.table_name || "—";
+
+        // 🔎 Find matching booking
+        const matchedBooking = bookings.find(b =>
+            b.date === order.date &&
+            b.time === order.time
+        );
+
+        const status = (
+            matchedBooking?.payment_status || "UNPAID"
+        ).toUpperCase();
+
+        const statusEl = document.getElementById("orderStatus");
+        statusEl.textContent = status;
+
+        // 🔥 Apply correct color
+        statusEl.classList.remove("pending", "paid");
+
+        if (status === "PAID") {
+            statusEl.classList.add("paid");
+        } else {
+            statusEl.classList.add("pending");
+        }
+
+        document.getElementById("orderDate").textContent =
+            `${order.date} ${order.time}`;
+
+        document.getElementById("orderTotal").textContent =
+            `$${Number(order.total_price || 0).toFixed(2)}`;
+
+        // ===== ITEMS =====
+        const itemsContainer = document.getElementById("orderItems");
+        itemsContainer.innerHTML = "";
+
+        if (!order.items || order.items.length === 0) {
+            itemsContainer.innerHTML = "<p>No items found</p>";
+            return;
+        }
+
+        order.items.forEach(item => {
+            const subtotal = (item.price * item.quantity).toFixed(2);
+
+            itemsContainer.innerHTML += `
+                <div class="item">
+                    <div>
+                        <strong>${item.product_name}</strong>
+                        <span> × ${item.quantity}</span>
+                    </div>
+                    <div>$${subtotal}</div>
+                </div>
+            `;
+        });
+
+    } catch (err) {
+        console.error(err);
+        document.getElementById("orderDetail").innerHTML =
+            "Failed to load order";
+    }
+}
+
 
         function printReceipt() {
             window.print();
